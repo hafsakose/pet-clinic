@@ -1,0 +1,19 @@
+@model List<Pet>
+@{ ViewData["Title"] = "Evcil Hayvanlar"; }
+<div class="d-flex justify-content-between"><h2>Evcil Hayvanlar</h2>
+@if (User.IsInRole("Uye")) { <a class="btn btn-success align-self-center" asp-action="Create">+ Hayvan Ekle</a> }</div>
+<table class="table table-striped"><thead><tr><th></th><th>Ad</th><th>Tür / Irk</th><th>Doğum</th><th>Kilo</th>@if (!User.IsInRole("Uye")) { <th>Sahibi</th> }<th></th></tr></thead><tbody>
+@foreach (var p in Model)
+{
+  <tr><td>@if (p.PhotoPath != null) { <img src="@p.PhotoPath" width="40" height="40" class="rounded-circle" style="object-fit:cover" /> }</td>
+  <td>@p.Name</td><td>@p.Species @(p.Breed != null ? "/ " + p.Breed : "")</td><td>@p.BirthDate.ToString("dd.MM.yyyy")</td><td>@p.Weight kg</td>
+  @if (!User.IsInRole("Uye")) { <td>@p.Owner?.FullName</td> }
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@p.Id">Detay</a>
+  @if (!User.IsInRole("Veteriner"))
+  {
+    <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@p.Id">Düzenle</a>
+    <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Hayvan ve tüm kayıtları silinecek. Emin misiniz?')"><button class="btn btn-sm btn-danger">Sil</button></form>
+  }</td></tr>
+}
+</tbody></table>
+@if (!Model.Any()) { <p class="text-muted">Kayıtlı evcil hayvan yok.</p> }

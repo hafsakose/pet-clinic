@@ -1,0 +1,50 @@
+@model CreateAppointmentDto
+@{ ViewData["Title"] = "Randevu Al"; var pets = (List<Pet>)ViewBag.Pets; var svcs = (List<ClinicService>)ViewBag.Svcs; }
+<h2>Randevu Al</h2>
+@if (!pets.Any()) { <div class="alert alert-info">Önce <a asp-controller="Pets" asp-action="Create">bir evcil hayvan ekleyin</a>.</div> }
+<form asp-action="Create" method="post">
+  <div asp-validation-summary="All" class="text-danger"></div>
+  <input type="hidden" asp-for="VeterinarianId" /><input type="hidden" asp-for="StartTime" />
+  <div class="row">
+    <div class="col-md-4 mb-3"><label asp-for="PetId" class="form-label">Evcil Hayvan</label>
+      <select asp-for="PetId" class="form-select"><option value="0">Seçiniz</option>@foreach (var p in pets) { <option value="@p.Id" selected="@(p.Id == Model.PetId)">@p.Name (@p.Species)</option> }</select></div>
+    <div class="col-md-5 mb-3"><label asp-for="ServiceId" class="form-label">Hizmet</label>
+      <select asp-for="ServiceId" class="form-select"><option value="0">Seçiniz</option>@foreach (var s in svcs) { <option value="@s.Id" selected="@(s.Id == Model.ServiceId)">@s.Name - @s.DurationMinutes dk - @s.Price.ToString("N2") ₺</option> }</select></div>
+    <div class="col-md-3 mb-3"><label class="form-label" for="date">Tarih</label><input type="date" id="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@(Model.StartTime?.ToString("yyyy-MM-dd"))" /></div>
+  </div>
+  <h6>Uygun hekim ve saatler</h6>
+  <div id="slots" class="mb-3 text-muted">Hizmet ve tarih seçin.</div>
+  <div id="chosen" class="alert alert-success d-none"></div>
+  <button class="btn btn-success">Randevu Talebi Gönder</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
+</form>
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+  var current = null;
+  function esc(s) { return $('<div>').text(s).html(); }
+  function loadSlots() {
+    var sid = $('#ServiceId').val(), d = $('#date').val();
+    if (sid === '0' || !d) { return; }
+    $('#slots').text('Yükleniyor...'); $('#chosen').addClass('d-none'); $('#VeterinarianId').val('0'); $('#StartTime').val('');
+    // REST API: GET /api/veterinarians/available?serviceId=&date=
+    $.getJSON('/api/veterinarians/available', { serviceId: sid, date: d }).done(function (list) {
+      if (!list.length) { $('#slots').html('<span class="text-danger">Bu tarihte bu hizmet için uygun hekim/saat yok.</span>'); return; }
+      var h = '';
+      list.forEach(function (v) {
+        h += '<div class="mb-2"><strong>' + esc(v.fullName) + '</strong><br />';
+        v.slots.forEach(function (t) { h += '<button type="button" class="btn btn-outline-success btn-sm slot-btn" data-vet="' + v.veterinarianId + '" data-name="' + esc(v.fullName) + '" data-time="' + t + '">' + t + '</button>'; });
+        h += '</div>';
+      });
+      $('#slots').html(h);
+    }).fail(function () { $('#slots').html('<span class="text-danger">Saatler alınamadı.</span>'); });
+  }
+  $('#ServiceId, #date').on('change', loadSlots);
+  $(document).on('click', '.slot-btn', function () {
+    $('.slot-btn').removeClass('active'); $(this).addClass('active');
+    $('#VeterinarianId').val($(this).data('vet'));
+    $('#StartTime').val($('#date').val() + 'T' + $(this).data('time'));
+    $('#chosen').removeClass('d-none').text('Seçilen: ' + $(this).data('name') + ' - ' + $('#date').val() + ' ' + $(this).data('time'));
+  });
+  loadSlots();
+</script>
+}

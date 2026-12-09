@@ -1,0 +1,12 @@
+@model AppointmentDto
+@{ ViewData["Title"] = "Randevu Detayı"; }
+<h2>Randevu #@Model.Id <span class="badge bg-@Tr.Badge(Model.Status)">@Tr.Status(Model.Status)</span></h2>
+<dl class="row">
+  <dt class="col-sm-3">Evcil Hayvan</dt><dd class="col-sm-9">@Model.PetName (@Model.OwnerName)</dd>
+  <dt class="col-sm-3">Hizmet</dt><dd class="col-sm-9">@Model.ServiceName</dd>
+  <dt class="col-sm-3">Veteriner</dt><dd class="col-sm-9">@Model.VeterinarianName</dd>
+  <dt class="col-sm-3">Tarih / Saat</dt><dd class="col-sm-9">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+  <dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@Model.Price.ToString("N2") ₺</dd>
+  <dt class="col-sm-3">Muayene Notu</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(Model.ExaminationNote) ? "-" : Model.ExaminationNote)</dd>
+</dl>
+<a class="btn btn-secondary" asp-action="Index">Geri</a>

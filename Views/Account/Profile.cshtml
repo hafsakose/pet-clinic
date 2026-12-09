@@ -1,0 +1,12 @@
+@model ApplicationUser
+@{ ViewData["Title"] = "Profil"; }
+<h2>Profilim</h2>
+<dl class="row"><dt class="col-sm-3">Ad Soyad</dt><dd class="col-sm-9">@Model.FullName</dd><dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@Model.Email</dd></dl>
+<h4>MCP / API Erişim Anahtarı</h4>
+<p class="text-muted">Claude Desktop, VS Code veya MCP Inspector gibi istemcilerin sizin adınıza <code>/mcp</code> ucuna bağlanması için kullanılır.
+Anahtar yalnızca oluşturulduğunda bir kez gösterilir; yeni anahtar üretmek eskisini geçersiz kılar.</p>
+@if (TempData["Token"] is string t)
+{
+  <div class="alert alert-warning">Anahtarınız (şimdi kopyalayın): <code class="user-select-all">@t</code><br />Kullanım: <code>Authorization: Bearer @t</code></div>
+}
+<form asp-action="GenerateToken" method="post"><button class="btn btn-outline-success">@(Model.ApiTokenHash == null ? "Anahtar Oluştur" : "Yeni Anahtar Üret")</button></form>

@@ -1,0 +1,12 @@
+@model EditAppointmentVm
+@{ ViewData["Title"] = "Randevu Düzenle"; var a = (AppointmentDto)ViewBag.Appt; }
+<h2>Randevu Düzenle</h2>
+<p>@a.PetName - @a.ServiceName (@a.DurationMinutes dk). Değişiklikten sonra randevu yeniden "Bekliyor" durumuna döner.</p>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+  <input type="hidden" asp-for="Id" />
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="mb-3"><label asp-for="VeterinarianId" class="form-label"></label><select asp-for="VeterinarianId" asp-items="ViewBag.Vets" class="form-select"></select><span asp-validation-for="VeterinarianId" class="text-danger"></span></div>
+  <div class="mb-3"><label asp-for="StartTime" class="form-label"></label><input asp-for="StartTime" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" /><span asp-validation-for="StartTime" class="text-danger"></span></div>
+  <button class="btn btn-success">Kaydet</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

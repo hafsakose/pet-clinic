@@ -1,0 +1,27 @@
+@{ ViewData["Title"] = "Raporlar"; }
+<h2>Hizmet Bazlı Randevu ve Ciro Raporu</h2>
+<p class="text-muted">Veriler <code>GET /api/reports/services</code> REST ucundan jQuery ile çekilir (yalnızca onaylı/tamamlanan randevular).</p>
+<div class="row g-2 mb-3">
+  <div class="col-auto"><input type="date" id="from" class="form-control" /></div>
+  <div class="col-auto"><input type="date" id="to" class="form-control" /></div>
+  <div class="col-auto"><button id="load" class="btn btn-success">Getir</button></div>
+</div>
+<div id="err" class="text-danger"></div>
+<table class="table table-striped"><thead><tr><th>Hizmet</th><th>Randevu Sayısı</th><th>Ciro (₺)</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table>
+@section Scripts {
+<script>
+  function load() {
+    $('#err').text('');
+    $.getJSON('/api/reports/services', { from: $('#from').val() || null, to: $('#to').val() || null })
+      .done(function (data) {
+        var total = 0, cnt = 0, html = '';
+        data.forEach(function (r) { total += r.revenue; cnt += r.appointmentCount;
+          html += '<tr><td>' + $('<div>').text(r.serviceName).html() + '</td><td>' + r.appointmentCount + '</td><td>' + r.revenue.toFixed(2) + '</td></tr>'; });
+        $('#rows').html(html || '<tr><td colspan="3">Kayıt yok.</td></tr>');
+        $('#foot').html('<tr class="fw-bold"><td>Toplam</td><td>' + cnt + '</td><td>' + total.toFixed(2) + '</td></tr>');
+      })
+      .fail(function (x) { $('#err').text((x.responseJSON && x.responseJSON.error) || 'Rapor alınamadı.'); });
+  }
+  $('#load').on('click', load); load();
+</script>
+}

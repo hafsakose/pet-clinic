@@ -1,0 +1,11 @@
+@model List<Clinic>
+@{ ViewData["Title"] = "Klinikler"; }
+<div class="d-flex justify-content-between"><h2>Klinikler</h2><a class="btn btn-success align-self-center" asp-action="Create">+ Yeni Klinik</a></div>
+<table class="table table-striped"><thead><tr><th>Ad</th><th>Adres</th><th>Çalışma Saatleri</th><th></th></tr></thead><tbody>
+@foreach (var c in Model)
+{
+  <tr><td>@c.Name</td><td>@c.Address</td><td>@c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</td>
+  <td class="text-end"><a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@c.Id">Düzenle</a>
+  <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Silinsin mi?')"><button class="btn btn-sm btn-danger">Sil</button></form></td></tr>
+}
+</tbody></table>

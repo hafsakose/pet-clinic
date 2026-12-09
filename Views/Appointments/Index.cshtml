@@ -1,0 +1,28 @@
+@model List<AppointmentDto>
+@{ ViewData["Title"] = "Randevular"; var staff = User.IsInRole("Admin") || User.IsInRole("Veteriner"); }
+<div class="d-flex justify-content-between"><h2>Randevular</h2>
+@if (User.IsInRole("Uye")) { <a class="btn btn-success align-self-center" asp-action="Create">+ Randevu Al</a> }</div>
+<table class="table table-striped align-middle"><thead><tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th>Ücret</th><th>Durum</th><th></th></tr></thead><tbody>
+@foreach (var a in Model)
+{
+  <tr><td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
+  <td>@a.PetName @if (staff) { <small class="text-muted">(@a.OwnerName)</small> }</td>
+  <td>@a.ServiceName (@a.DurationMinutes dk)</td><td>@a.VeterinarianName</td><td>@a.Price.ToString("N2") ₺</td>
+  <td><span class="badge bg-@Tr.Badge(a.Status)">@Tr.Status(a.Status)</span></td>
+  <td class="text-end text-nowrap">
+    <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@a.Id">Detay</a>
+    @if (staff && a.Status == "Bekliyor")
+    {
+      <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
+      <form asp-action="Reject" asp-route-id="@a.Id" method="post" class="d-inline"><button class="btn btn-sm btn-warning">Reddet</button></form>
+    }
+    @if (staff && a.Status == "Onaylandi") { <a class="btn btn-sm btn-primary" asp-action="Complete" asp-route-id="@a.Id">Muayene Notu</a> }
+    @if (!User.IsInRole("Veteriner") && a.Status == "Bekliyor") { <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@a.Id">Düzenle</a> }
+    @if (!User.IsInRole("Veteriner") && (User.IsInRole("Admin") || a.Status == "Bekliyor"))
+    {
+      <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Silinsin mi?')"><button class="btn btn-sm btn-danger">Sil</button></form>
+    }
+  </td></tr>
+}
+</tbody></table>
+@if (!Model.Any()) { <p class="text-muted">Randevu bulunamadı.</p> }

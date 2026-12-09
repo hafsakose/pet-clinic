@@ -1,0 +1,17 @@
+@model Veterinarian
+@{ ViewData["Title"] = "Müsaitlik"; }
+<h2>@Model.FullName - Müsaitlik Saatleri</h2>
+<table class="table table-sm w-auto"><thead><tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr></thead><tbody>
+@foreach (var a in Model.Availabilities.OrderBy(a => ((int)a.DayOfWeek + 6) % 7).ThenBy(a => a.StartTime))
+{
+  <tr><td>@Tr.Days[(int)a.DayOfWeek]</td><td>@a.StartTime.ToString("HH:mm")</td><td>@a.EndTime.ToString("HH:mm")</td>
+  <td><form asp-action="DeleteAvailability" asp-route-id="@a.Id" asp-route-vetId="@Model.Id" method="post"><button class="btn btn-sm btn-danger">Sil</button></form></td></tr>
+}
+</tbody></table>
+<h5>Yeni aralık ekle</h5>
+<form asp-action="AddAvailability" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
+  <div class="col-auto"><select name="day" class="form-select">@for (var i = 1; i <= 7; i++) { var d = i % 7; <option value="@d">@Tr.Days[d]</option> }</select></div>
+  <div class="col-auto"><input type="time" name="start" class="form-control" value="09:00" required /></div>
+  <div class="col-auto"><input type="time" name="end" class="form-control" value="17:00" required /></div>
+  <div class="col-auto"><button class="btn btn-success">Ekle</button> <a class="btn btn-secondary" asp-action="Index">Geri</a></div>
+</form>

@@ -1,0 +1,15 @@
+@model ClinicService
+@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Hizmet Ekle" : "Hizmet Düzenle"; }
+<h2>@ViewData["Title"]</h2>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
+  <input type="hidden" asp-for="Id" />
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="mb-3"><label asp-for="ClinicId" class="form-label"></label><select asp-for="ClinicId" asp-items="ViewBag.Clinics" class="form-select"></select><span asp-validation-for="ClinicId" class="text-danger"></span></div>
+  <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+  <div class="row">
+    <div class="col mb-3"><label asp-for="DurationMinutes" class="form-label"></label><input asp-for="DurationMinutes" class="form-control" /><span asp-validation-for="DurationMinutes" class="text-danger"></span></div>
+    <div class="col mb-3"><label asp-for="Price" class="form-label"></label><input asp-for="Price" class="form-control" /><span asp-validation-for="Price" class="text-danger"></span></div>
+  </div>
+  <button class="btn btn-success">Kaydet</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

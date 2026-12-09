@@ -1,0 +1,15 @@
+@model Vaccination
+@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Aşı Kaydı Ekle" : "Aşı Kaydı Düzenle"; }
+<h2>@ViewData["Title"] <small class="text-muted">- @ViewBag.PetName</small></h2>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
+  <input type="hidden" asp-for="Id" /><input type="hidden" asp-for="PetId" />
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="mb-3"><label asp-for="VaccineName" class="form-label"></label><input asp-for="VaccineName" class="form-control" list="vlist" /><span asp-validation-for="VaccineName" class="text-danger"></span>
+    <datalist id="vlist"><option value="Karma Aşı"></option><option value="Kuduz"></option><option value="Lösemi"></option><option value="İç Parazit"></option><option value="Dış Parazit"></option></datalist></div>
+  <div class="row">
+    <div class="col mb-3"><label asp-for="DateGiven" class="form-label"></label><input asp-for="DateGiven" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="DateGiven" class="text-danger"></span></div>
+    <div class="col mb-3"><label asp-for="NextDoseDate" class="form-label"></label><input asp-for="NextDoseDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /><span asp-validation-for="NextDoseDate" class="text-danger"></span></div>
+  </div>
+  <button class="btn btn-success">Kaydet</button> <a class="btn btn-secondary" asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId">İptal</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,18 @@
+@model PetFormVm
+@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Evcil Hayvan Ekle" : "Evcil Hayvan Düzenle"; }
+<h2>@ViewData["Title"]</h2>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+  <input type="hidden" asp-for="Id" />
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="row">
+    <div class="col-md-6 mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="col-md-6 mb-3"><label asp-for="Species" class="form-label"></label><select asp-for="Species" asp-items="ViewBag.Species" class="form-select"><option value="">Seçiniz</option></select><span asp-validation-for="Species" class="text-danger"></span></div>
+    <div class="col-md-6 mb-3"><label asp-for="Breed" class="form-label"></label><input asp-for="Breed" class="form-control" /><span asp-validation-for="Breed" class="text-danger"></span></div>
+    <div class="col-md-3 mb-3"><label asp-for="BirthDate" class="form-label"></label><input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" /><span asp-validation-for="BirthDate" class="text-danger"></span></div>
+    <div class="col-md-3 mb-3"><label asp-for="Weight" class="form-label"></label><input asp-for="Weight" class="form-control" /><span asp-validation-for="Weight" class="text-danger"></span></div>
+  </div>
+  <div class="mb-3"><label asp-for="Photo" class="form-label"></label><input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" /><span asp-validation-for="Photo" class="text-danger"></span>
+    @if (Model.PhotoPath != null) { <div class="mt-2"><img src="@Model.PhotoPath" class="pet-photo" /></div> }</div>
+  <button class="btn btn-success">Kaydet</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

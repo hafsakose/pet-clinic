@@ -1,0 +1,20 @@
+@model VetFormVm
+@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Hekim Ekle" : "Hekim Düzenle"; }
+<h2>@ViewData["Title"]</h2>
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
+  <input type="hidden" asp-for="Id" />
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+  @if (isNew)
+  {
+    <div class="row">
+      <div class="col mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+      <div class="col mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" type="password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
+    </div>
+  }
+  <div class="mb-3"><label asp-for="ClinicId" class="form-label"></label><select asp-for="ClinicId" asp-items="ViewBag.Clinics" class="form-select"><option value="">Seçiniz</option></select><span asp-validation-for="ClinicId" class="text-danger"></span></div>
+  <div class="mb-3"><label asp-for="SpecialtyIds" class="form-label"></label><select asp-for="SpecialtyIds" asp-items="ViewBag.Specialties" class="form-select" multiple></select><div class="form-text">Ctrl ile birden fazla seçebilirsiniz.</div></div>
+  <div class="mb-3"><label asp-for="ServiceIds" class="form-label"></label><select asp-for="ServiceIds" asp-items="ViewBag.Svcs" class="form-select" multiple></select><div class="form-text">Yalnızca seçilen kliniğe ait hizmetler kaydedilir.</div></div>
+  <button class="btn btn-success">Kaydet</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
