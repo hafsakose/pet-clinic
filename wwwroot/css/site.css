@@ -1,3 +1,141 @@
-.slot-btn { margin: 2px; }
-.pet-photo { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; }
-.navbar form .btn-link { text-decoration: none; }
+:root {
+    --bordo-ana: #6B1D2F;
+    --bordo-koyu: #4E1220;
+    --bordo-acik: #8C2D43;
+    --bej-zemin: #F7F2EA;
+    --bej-kart: #FFFDF9;
+    --bej-kenar: #E2D6C5;
+    --metin-koyu: #2C1E1E;
+    --metin-soluk: #6E5D5B;
+  }
+  
+  body {
+    background-color: var(--bej-zemin);
+    color: var(--metin-koyu);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  
+  /* Navbar (Bordo) */
+  .navbar-bordo {
+    background-color: var(--bordo-ana);
+    border-bottom: 3px solid var(--bordo-koyu);
+  }
+  
+  .navbar-bordo .navbar-brand {
+    color: #FAF3E8 !important;
+    letter-spacing: 0.3px;
+  }
+  
+  .navbar-bordo .nav-link {
+    color: rgba(250, 243, 232, 0.88) !important;
+    transition: color 0.2s ease;
+  }
+  
+  .navbar-bordo .nav-link:hover,
+  .navbar-bordo .nav-link:focus {
+    color: #FFFFFF !important;
+  }
+  
+  /* Yönetim Paneli Dropdown (Bej & Bordo) */
+  .dropdown-menu-bej {
+    background-color: var(--bej-kart);
+    border: 1px solid var(--bej-kenar);
+    box-shadow: 0 6px 16px rgba(78, 18, 32, 0.12);
+  }
+  
+  .dropdown-menu-bej .dropdown-item {
+    color: var(--metin-koyu);
+  }
+  
+  .dropdown-menu-bej .dropdown-item:hover {
+    background-color: var(--bordo-ana);
+    color: #FAF3E8;
+  }
+  
+  /* Sayfa İçi Kartlar ve Tablolar */
+  .card {
+    background-color: var(--bej-kart);
+    border: 1px solid var(--bej-kenar);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(107, 29, 47, 0.06);
+  }
+  
+  .card-header {
+    background-color: #EFE6D8;
+    border-bottom: 1px solid var(--bej-kenar);
+    color: var(--bordo-koyu);
+    font-weight: 600;
+  }
+  
+  .table {
+    --bs-table-bg: var(--bej-kart);
+    --bs-table-striped-bg: #F3ECE1;
+    --bs-table-hover-bg: #EAE0D1;
+    border-color: var(--bej-kenar);
+  }
+  
+  .table thead th {
+    background-color: var(--bordo-ana);
+    color: #FAF3E8;
+    border-color: var(--bordo-koyu);
+  }
+  
+  /* Butonların Bordo-Bej Uyarlaması */
+  .btn-primary,
+  .btn-success {
+    background-color: var(--bordo-ana);
+    border-color: var(--bordo-ana);
+    color: #FAF3E8;
+  }
+  
+  .btn-primary:hover,
+  .btn-success:hover,
+  .btn-primary:focus,
+  .btn-success:focus {
+    background-color: var(--bordo-koyu);
+    border-color: var(--bordo-koyu);
+    color: #FFFFFF;
+  }
+  
+  .btn-outline-primary,
+  .btn-outline-secondary {
+    color: var(--bordo-ana);
+    border-color: var(--bordo-ana);
+  }
+  
+  .btn-outline-primary:hover,
+  .btn-outline-secondary:hover {
+    background-color: var(--bordo-ana);
+    border-color: var(--bordo-ana);
+    color: #FAF3E8;
+  }
+  
+  /* Form Elemanları */
+  .form-control,
+  .form-select {
+    background-color: #FFFFFF;
+    border-color: var(--bej-kenar);
+  }
+  
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--bordo-acik);
+    box-shadow: 0 0 0 0.2rem rgba(107, 29, 47, 0.2);
+  }
+  
+  /* Linkler */
+  a {
+    color: var(--bordo-ana);
+  }
+  
+  a:hover {
+    color: var(--bordo-koyu);
+  }
+  
+  /* Footer (Koyu Bej) */
+  .footer-bej {
+    background-color: #EDE4D5;
+    border-top: 1px solid var(--bej-kenar);
+    color: var(--metin-soluk);
+    font-size: 0.9rem;
+  }
