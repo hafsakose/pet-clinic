@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Öğrenci No** | `ÖĞRENCİ_NUMARASI` |
-| **Ad Soyad** | `AD SOYAD` |
-| **Ders Grubu** | `DERS GRUBU` |
-| **GitHub** | `https://github.com/KULLANICI/REPO` |
+| **Öğrenci No** | `B241210004` |
+| **Ad Soyad** | `Hafsa Sümeyye Köseoğlu` |
+| **Ders Grubu** | `1.A Grubu` |
+| **GitHub** | `https://github.com/hafsakose/pet-clinic.git` |
 
 > 2026-2027 Güz - Web Programlama Dersi Proje Ödevi
 
