@@ -1,12 +1,102 @@
 @model ApplicationUser
-@{ ViewData["Title"] = "Profil"; }
-<h2>Profilim</h2>
-<dl class="row"><dt class="col-sm-3">Ad Soyad</dt><dd class="col-sm-9">@Model.FullName</dd><dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@Model.Email</dd></dl>
-<h4>MCP / API Erişim Anahtarı</h4>
-<p class="text-muted">Claude Desktop, VS Code veya MCP Inspector gibi istemcilerin sizin adınıza <code>/mcp</code> ucuna bağlanması için kullanılır.
-Anahtar yalnızca oluşturulduğunda bir kez gösterilir; yeni anahtar üretmek eskisini geçersiz kılar.</p>
-@if (TempData["Token"] is string t)
-{
-  <div class="alert alert-warning">Anahtarınız (şimdi kopyalayın): <code class="user-select-all">@t</code><br />Kullanım: <code>Authorization: Bearer @t</code></div>
+@{
+  ViewData["Title"] = "Profil";
+  var roles = ViewBag.Roles as IList<string> ?? new List<string>();
 }
-<form asp-action="GenerateToken" method="post"><button class="btn btn-outline-success">@(Model.ApiTokenHash == null ? "Anahtar Oluştur" : "Yeni Anahtar Üret")</button></form>
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Profilim</h2>
+    <p class="page-subtitle">Hesap bilgileriniz ve API / MCP erişim anahtarı yönetimi</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-person-badge"></i>
+        <span>Hesap Bilgileri</span>
+      </div>
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="vet-avatar" style="width:56px;height:56px;font-size:1.25rem;">
+            @(string.IsNullOrWhiteSpace(Model.FullName) ? "U" : char.ToUpperInvariant(Model.FullName.Trim()[0]).ToString())
+          </div>
+          <div>
+            <h5 class="mb-1 fw-bold">@Model.FullName</h5>
+            <div class="d-flex flex-wrap gap-1">
+              @foreach (var r in roles)
+              {
+                <span class="badge-specialty">@(r == "Uye" ? "Üye" : r)</span>
+              }
+            </div>
+          </div>
+        </div>
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted fw-medium">Ad Soyad</dt>
+          <dd class="col-sm-8 fw-semibold">@Model.FullName</dd>
+          <dt class="col-sm-4 text-muted fw-medium">E-posta</dt>
+          <dd class="col-sm-8">@Model.Email</dd>
+          <dt class="col-sm-4 text-muted fw-medium">Erişim Anahtarı</dt>
+          <dd class="col-sm-8">
+            @if (Model.ApiTokenHash != null)
+            {
+              <span class="badge bg-success-subtle text-success border border-success-subtle">Aktif anahtar tanımlı</span>
+            }
+            else
+            {
+              <span class="badge bg-secondary-subtle text-secondary border">Henüz oluşturulmadı</span>
+            }
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-key"></i>
+        <span>MCP / API Erişim Anahtarı</span>
+      </div>
+      <div class="card-body p-4">
+        <p class="text-muted small mb-3">
+          Claude Desktop, VS Code veya MCP Inspector gibi istemcilerin sizin adınıza <code>/mcp</code> ve REST API uçlarına
+          bağlanması için kullanılır. Güvenlik nedeniyle anahtar yalnızca oluşturulduğunda bir kez gösterilir; yeni anahtar üretmek eskisini geçersiz kılar.
+        </p>
+
+        @if (TempData["Token"] is string t)
+        {
+          <div class="alert alert-warning border-warning-subtle rounded-3 mb-3">
+            <div class="fw-semibold mb-2"><i class="bi bi-exclamation-circle me-1"></i>Anahtarınız (şimdi kopyalayın):</div>
+            <div class="input-group input-group-sm mb-2">
+              <input type="text" id="apiTokenInput" class="form-control font-monospace" value="@t" readonly />
+              <button type="button" class="btn btn-outline-primary" id="copyTokenBtn">
+                <i class="bi bi-clipboard me-1"></i>Kopyala
+              </button>
+            </div>
+            <div class="small text-muted">Header: <code>Authorization: Bearer @t</code></div>
+          </div>
+        }
+
+        <form asp-action="GenerateToken" method="post">
+          <button class="btn btn-outline-primary">
+            <i class="bi bi-arrow-repeat me-1"></i>@(Model.ApiTokenHash == null ? "Anahtar Oluştur" : "Yeni Anahtar Üret")
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  $('#copyTokenBtn').on('click', function () {
+    var val = $('#apiTokenInput').val();
+    navigator.clipboard.writeText(val).then(function () {
+      $('#copyTokenBtn').html('<i class="bi bi-check2 me-1"></i>Kopyalandı');
+    });
+  });
+</script>
+}

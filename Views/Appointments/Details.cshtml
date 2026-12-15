@@ -1,12 +1,46 @@
 @model AppointmentDto
 @{ ViewData["Title"] = "Randevu Detayı"; }
-<h2>Randevu #@Model.Id <span class="badge bg-@Tr.Badge(Model.Status)">@Tr.Status(Model.Status)</span></h2>
-<dl class="row">
-  <dt class="col-sm-3">Evcil Hayvan</dt><dd class="col-sm-9">@Model.PetName (@Model.OwnerName)</dd>
-  <dt class="col-sm-3">Hizmet</dt><dd class="col-sm-9">@Model.ServiceName</dd>
-  <dt class="col-sm-3">Veteriner</dt><dd class="col-sm-9">@Model.VeterinarianName</dd>
-  <dt class="col-sm-3">Tarih / Saat</dt><dd class="col-sm-9">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
-  <dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@Model.Price.ToString("N2") ₺</dd>
-  <dt class="col-sm-3">Muayene Notu</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(Model.ExaminationNote) ? "-" : Model.ExaminationNote)</dd>
-</dl>
-<a class="btn btn-secondary" asp-action="Index">Geri</a>
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title d-flex align-items-center gap-2">
+      <span>Randevu #@Model.Id</span>
+      <span class="badge badge-soft bg-@Tr.Badge(Model.Status)">@Tr.Status(Model.Status)</span>
+    </h2>
+    <p class="page-subtitle">@Model.PetName için randevu ve muayene detayları</p>
+  </div>
+  <a class="btn btn-outline-secondary" asp-action="Index">
+    <i class="bi bi-arrow-left me-1"></i>Listeye Dön
+  </a>
+</div>
+
+<div class="card p-4" style="max-width: 760px;">
+  <dl class="row mb-0 gy-2">
+    <dt class="col-sm-4 text-muted fw-medium">Evcil Hayvan</dt>
+    <dd class="col-sm-8 fw-semibold">@Model.PetName <span class="text-muted fw-normal">(@Model.OwnerName)</span></dd>
+
+    <dt class="col-sm-4 text-muted fw-medium">Hizmet</dt>
+    <dd class="col-sm-8">@Model.ServiceName</dd>
+
+    <dt class="col-sm-4 text-muted fw-medium">Veteriner Hekim</dt>
+    <dd class="col-sm-8">@Model.VeterinarianName</dd>
+
+    <dt class="col-sm-4 text-muted fw-medium">Tarih / Saat</dt>
+    <dd class="col-sm-8">@Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm") (@Model.DurationMinutes dk)</dd>
+
+    <dt class="col-sm-4 text-muted fw-medium">Ücret</dt>
+    <dd class="col-sm-8 fw-semibold">@Model.Price.ToString("N2") ₺</dd>
+
+    <dt class="col-sm-4 text-muted fw-medium">Muayene Notu</dt>
+    <dd class="col-sm-8">
+      @if (string.IsNullOrWhiteSpace(Model.ExaminationNote))
+      {
+        <span class="text-muted">-</span>
+      }
+      else
+      {
+        <div class="p-3 rounded-3 border" style="background-color: #FCF9F4;">@Model.ExaminationNote</div>
+      }
+    </dd>
+  </dl>
+</div>

@@ -1,11 +1,43 @@
 @model List<Clinic>
 @{ ViewData["Title"] = "Klinikler"; }
-<div class="d-flex justify-content-between"><h2>Klinikler</h2><a class="btn btn-success align-self-center" asp-action="Create">+ Yeni Klinik</a></div>
-<table class="table table-striped"><thead><tr><th>Ad</th><th>Adres</th><th>Çalışma Saatleri</th><th></th></tr></thead><tbody>
-@foreach (var c in Model)
-{
-  <tr><td>@c.Name</td><td>@c.Address</td><td>@c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</td>
-  <td class="text-end"><a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@c.Id">Düzenle</a>
-  <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Silinsin mi?')"><button class="btn btn-sm btn-danger">Sil</button></form></td></tr>
-}
-</tbody></table>
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Klinikler</h2>
+    <p class="page-subtitle">Şube bilgileri ve çalışma saatleri yönetimi</p>
+  </div>
+  <a class="btn btn-primary" asp-action="Create">
+    <i class="bi bi-plus-lg me-1"></i>Yeni Klinik
+  </a>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Klinik Adı</th>
+          <th>Adres</th>
+          <th>Çalışma Saatleri</th>
+          <th class="text-end">İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+      @foreach (var c in Model)
+      {
+        <tr>
+          <td class="fw-semibold">@c.Name</td>
+          <td class="text-muted"><i class="bi bi-geo-alt me-1"></i>@c.Address</td>
+          <td><span class="badge bg-light text-dark border">@c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</span></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@c.Id"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+            <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Klinik silinsin mi?')">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,3 +1,10 @@
 @{ ViewData["Title"] = "Erişim Engellendi"; }
-<h2 class="text-danger">Erişim engellendi</h2>
-<p>Bu sayfayı görüntüleme yetkiniz yok.</p>
+
+<div class="card auth-card p-4 p-md-5 text-center">
+  <div class="auth-icon mx-auto text-danger" style="background: #FDECEC;"><i class="bi bi-shield-x"></i></div>
+  <h2 class="h4 fw-bold text-danger mb-2">Erişim Engellendi</h2>
+  <p class="text-muted mb-4">Bu sayfayı görüntüleme veya bu işlemi gerçekleştirme yetkiniz bulunmuyor.</p>
+  <a class="btn btn-primary" asp-controller="Home" asp-action="Index">
+    <i class="bi bi-house-door me-1"></i>Ana Sayfaya Dön
+  </a>
+</div>

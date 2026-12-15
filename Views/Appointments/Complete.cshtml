@@ -1,8 +1,22 @@
 @model AppointmentDto
 @{ ViewData["Title"] = "Muayene Notu"; }
-<h2>Muayene Notu - @Model.PetName</h2>
-<p>@Model.ServiceName | @Model.StartTime.ToString("dd.MM.yyyy HH:mm")</p>
-<form asp-action="Complete" asp-route-id="@Model.Id" method="post">
-  <div class="mb-3"><label class="form-label" for="note">Not</label><textarea id="note" name="note" class="form-control" rows="6" maxlength="2000" required>@Model.ExaminationNote</textarea></div>
-  <button class="btn btn-success">Kaydet ve Tamamla</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
-</form>
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Muayene Notu — @Model.PetName</h2>
+    <p class="page-subtitle">@Model.ServiceName · @Model.StartTime.ToString("dd.MM.yyyy HH:mm")</p>
+  </div>
+</div>
+
+<div class="card p-4" style="max-width: 680px;">
+  <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+    <div class="mb-4">
+      <label class="form-label" for="note">Muayene Bulguları ve Notlar</label>
+      <textarea id="note" name="note" class="form-control" rows="6" maxlength="2000" placeholder="Muayene bulgularını, reçete veya önerileri yazın..." required>@Model.ExaminationNote</textarea>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary px-4"><i class="bi bi-check2-all me-1"></i>Kaydet ve Tamamla</button>
+      <a class="btn btn-outline-secondary" asp-action="Index">İptal</a>
+    </div>
+  </form>
+</div>

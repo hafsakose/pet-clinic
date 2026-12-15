@@ -1,32 +1,166 @@
 @model List<Clinic>
-@{ ViewData["Title"] = "Ana Sayfa"; }
-<div class="p-5 mb-4 bg-light rounded-3">
-  <h1 class="display-6">🐾 Pati Veteriner Kliniği</h1>
-  <p class="lead">Evcil dostunuz için online randevu alın, aşı takvimini ve muayene geçmişini takip edin.</p>
-  @if (User.Identity?.IsAuthenticated != true)
-  {
-    <a class="btn btn-success me-2" asp-controller="Account" asp-action="Register">Üye Ol</a>
-    <a class="btn btn-outline-success" asp-controller="Account" asp-action="Login">Giriş Yap</a>
-  }
-  else if (User.IsInRole("Uye"))
-  {
-    <a class="btn btn-success" asp-controller="Appointments" asp-action="Create">Randevu Al</a>
-  }
-</div>
+@{
+  ViewData["Title"] = "Ana Sayfa";
+  var totalClinics = Model.Count;
+  var totalServices = Model.Sum(c => c.Services.Count);
+  var totalVets = Model.Sum(c => c.Veterinarians.Count);
+}
+
+<section class="hero-bordo p-4 p-lg-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="hero-pill mb-3">
+        <i class="bi bi-heart-pulse-fill"></i>
+        <span>7/24 Dijital Randevu ve Hasta Takip</span>
+      </div>
+      <h1 class="display-6 fw-bold mb-3">Evcil Dostunuz İçin Güvenilir Veteriner Bakımı</h1>
+      <p class="lead opacity-90 mb-4" style="max-width: 620px;">
+        Uzman hekim kadromuzdan dakikalar içinde randevu alın, aşı takvimini ve tüm muayene geçmişini tek yerden takip edin.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+          <a class="btn btn-light text-dark fw-semibold px-4 py-2" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus me-1"></i>Hemen Üye Ol
+          </a>
+          <a class="btn btn-outline-light px-4 py-2" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+          </a>
+        }
+        else if (User.IsInRole("Uye"))
+        {
+          <a class="btn btn-light text-dark fw-semibold px-4 py-2" asp-controller="Appointments" asp-action="Create">
+            <i class="bi bi-calendar-plus me-1"></i>Randevu Al
+          </a>
+          <a class="btn btn-outline-light px-4 py-2" asp-controller="Pets" asp-action="Index">
+            <i class="bi bi-heart me-1"></i>Evcil Hayvanlarım
+          </a>
+        }
+        else
+        {
+          <a class="btn btn-light text-dark fw-semibold px-4 py-2" asp-controller="Appointments" asp-action="Index">
+            <i class="bi bi-calendar-check me-1"></i>Randevuları Yönet
+          </a>
+          <a class="btn btn-outline-light px-4 py-2" asp-controller="Pets" asp-action="Index">
+            <i class="bi bi-heart-pulse me-1"></i>Hastalar
+          </a>
+        }
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="row g-2 text-center">
+        <div class="col-4 col-lg-12">
+          <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);">
+            <div class="fs-4 fw-bold">@totalClinics</div>
+            <div class="small opacity-75">Aktif Klinik</div>
+          </div>
+        </div>
+        <div class="col-4 col-lg-6">
+          <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);">
+            <div class="fs-4 fw-bold">@totalVets</div>
+            <div class="small opacity-75">Uzman Hekim</div>
+          </div>
+        </div>
+        <div class="col-4 col-lg-6">
+          <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);">
+            <div class="fs-4 fw-bold">@totalServices</div>
+            <div class="small opacity-75">Hizmet Türü</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (!Model.Any())
+{
+  <div class="card p-5 text-center text-muted">
+    <i class="bi bi-hospital fs-1 mb-2"></i>
+    <p class="mb-0">Henüz kayıtlı klinik bulunmuyor.</p>
+  </div>
+}
+
 @foreach (var c in Model)
 {
-  <div class="card mb-3">
-    <div class="card-header"><strong>@c.Name</strong> - @c.Address | Çalışma saatleri: @c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</div>
-    <div class="card-body row">
-      <div class="col-md-6">
-        <h6>Hizmetler</h6>
-        <table class="table table-sm"><thead><tr><th>Hizmet</th><th>Süre</th><th>Ücret</th></tr></thead><tbody>
-        @foreach (var s in c.Services) { <tr><td>@s.Name</td><td>@s.DurationMinutes dk</td><td>@s.Price.ToString("N2") ₺</td></tr> }
-        </tbody></table>
+  <div class="card card-hover mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-hospital fs-5"></i>
+        <span class="fs-6">@c.Name</span>
       </div>
-      <div class="col-md-6">
-        <h6>Veteriner Hekimler</h6>
-        <ul>@foreach (var v in c.Veterinarians) { <li>@v.FullName <span class="text-muted">(@string.Join(", ", v.Specialties.Select(s => s.Name)))</span></li> }</ul>
+      <div class="d-flex flex-wrap gap-3 small fw-normal text-muted">
+        <span><i class="bi bi-geo-alt me-1 text-danger"></i>@c.Address</span>
+        <span><i class="bi bi-clock me-1"></i>@c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</span>
+      </div>
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-clipboard2-pulse text-danger"></i>
+            <span>Sunulan Hizmetler</span>
+          </h6>
+          @if (c.Services.Any())
+          {
+            <div class="table-responsive border rounded-3">
+              <table class="table table-sm table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Hizmet</th>
+                    <th>Süre</th>
+                    <th class="text-end">Ücret</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var s in c.Services.OrderBy(x => x.Name))
+                  {
+                    <tr>
+                      <td class="fw-medium">@s.Name</td>
+                      <td><span class="badge bg-light text-dark border">@s.DurationMinutes dk</span></td>
+                      <td class="text-end fw-semibold">@s.Price.ToString("N2") ₺</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          else
+          {
+            <p class="text-muted small mb-0">Bu klinikte henüz hizmet tanımlanmamış.</p>
+          }
+        </div>
+        <div class="col-lg-6">
+          <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-person-badge text-danger"></i>
+            <span>Veteriner Hekimlerimiz</span>
+          </h6>
+          @if (c.Veterinarians.Any())
+          {
+            <div class="d-flex flex-column gap-2">
+              @foreach (var v in c.Veterinarians.OrderBy(x => x.FullName))
+              {
+                var initials = string.Concat(v.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => !w.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+                if (string.IsNullOrEmpty(initials)) initials = "DR";
+                <div class="d-flex align-items-center gap-3 p-3 rounded-3 border" style="background-color: #FCF9F4;">
+                  <div class="vet-avatar">@initials</div>
+                  <div class="flex-grow-1">
+                    <div class="fw-semibold">@v.FullName</div>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                      @foreach (var sp in v.Specialties)
+                      {
+                        <span class="badge-specialty">@sp.Name</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+          else
+          {
+            <p class="text-muted small mb-0">Bu klinikte henüz hekim tanımlanmamış.</p>
+          }
+        </div>
       </div>
     </div>
   </div>

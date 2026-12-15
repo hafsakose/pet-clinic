@@ -1,28 +1,130 @@
 @model List<AppointmentDto>
-@{ ViewData["Title"] = "Randevular"; var staff = User.IsInRole("Admin") || User.IsInRole("Veteriner"); }
-<div class="d-flex justify-content-between"><h2>Randevular</h2>
-@if (User.IsInRole("Uye")) { <a class="btn btn-success align-self-center" asp-action="Create">+ Randevu Al</a> }</div>
-<table class="table table-striped align-middle"><thead><tr><th>Tarih / Saat</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th>Ücret</th><th>Durum</th><th></th></tr></thead><tbody>
-@foreach (var a in Model)
-{
-  <tr><td>@a.StartTime.ToString("dd.MM.yyyy HH:mm") - @a.EndTime.ToString("HH:mm")</td>
-  <td>@a.PetName @if (staff) { <small class="text-muted">(@a.OwnerName)</small> }</td>
-  <td>@a.ServiceName (@a.DurationMinutes dk)</td><td>@a.VeterinarianName</td><td>@a.Price.ToString("N2") ₺</td>
-  <td><span class="badge bg-@Tr.Badge(a.Status)">@Tr.Status(a.Status)</span></td>
-  <td class="text-end text-nowrap">
-    <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@a.Id">Detay</a>
-    @if (staff && a.Status == "Bekliyor")
-    {
-      <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline"><button class="btn btn-sm btn-success">Onayla</button></form>
-      <form asp-action="Reject" asp-route-id="@a.Id" method="post" class="d-inline"><button class="btn btn-sm btn-warning">Reddet</button></form>
-    }
-    @if (staff && a.Status == "Onaylandi") { <a class="btn btn-sm btn-primary" asp-action="Complete" asp-route-id="@a.Id">Muayene Notu</a> }
-    @if (!User.IsInRole("Veteriner") && a.Status == "Bekliyor") { <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@a.Id">Düzenle</a> }
-    @if (!User.IsInRole("Veteriner") && (User.IsInRole("Admin") || a.Status == "Bekliyor"))
-    {
-      <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Silinsin mi?')"><button class="btn btn-sm btn-danger">Sil</button></form>
-    }
-  </td></tr>
+@{
+  ViewData["Title"] = "Randevular";
+  var staff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+  var totalCount = Model.Count;
+  var pendingCount = Model.Count(x => x.Status == "Bekliyor");
+  var approvedCount = Model.Count(x => x.Status == "Onaylandi");
+  var doneCount = Model.Count(x => x.Status == "Tamamlandi");
+  var rejectedCount = Model.Count(x => x.Status == "Reddedildi");
 }
-</tbody></table>
-@if (!Model.Any()) { <p class="text-muted">Randevu bulunamadı.</p> }
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Randevular</h2>
+    <p class="page-subtitle">Randevu talepleri, onay durumu ve muayene kayıtları</p>
+  </div>
+  @if (User.IsInRole("Uye"))
+  {
+    <a class="btn btn-primary" asp-action="Create">
+      <i class="bi bi-calendar-plus me-1"></i>Randevu Al
+    </a>
+  }
+</div>
+
+@if (!Model.Any())
+{
+  <div class="card p-5 text-center text-muted">
+    <i class="bi bi-calendar-x fs-1 mb-2" style="color: var(--bordo-ana);"></i>
+    <p class="mb-3">Henüz randevu bulunmuyor.</p>
+    @if (User.IsInRole("Uye"))
+    {
+      <div><a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Randevu Oluştur</a></div>
+    }
+  </div>
+}
+else
+{
+  <div class="d-flex flex-wrap gap-2 mb-3" id="statusFilters">
+    <button type="button" class="btn btn-sm btn-primary filter-btn" data-status="ALL">Tümü (@totalCount)</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary filter-btn" data-status="Bekliyor">Bekliyor (@pendingCount)</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary filter-btn" data-status="Onaylandi">Onaylandı (@approvedCount)</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary filter-btn" data-status="Tamamlandi">Tamamlandı (@doneCount)</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary filter-btn" data-status="Reddedildi">Reddedildi (@rejectedCount)</button>
+  </div>
+
+  <div class="card table-card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle" id="apptTable">
+        <thead>
+          <tr>
+            <th>Tarih / Saat</th>
+            <th>Hayvan</th>
+            <th>Hizmet</th>
+            <th>Hekim</th>
+            <th>Ücret</th>
+            <th>Durum</th>
+            <th class="text-end">İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+        @foreach (var a in Model)
+        {
+          <tr data-status="@a.Status">
+            <td class="text-nowrap">
+              <div class="fw-semibold">@a.StartTime.ToString("dd.MM.yyyy")</div>
+              <div class="small text-muted">@a.StartTime.ToString("HH:mm") - @a.EndTime.ToString("HH:mm")</div>
+            </td>
+            <td>
+              <span class="fw-semibold">@a.PetName</span>
+              @if (staff) { <div class="small text-muted">@a.OwnerName</div> }
+            </td>
+            <td>
+              <span>@a.ServiceName</span>
+              <div class="small text-muted">@a.DurationMinutes dk</div>
+            </td>
+            <td>@a.VeterinarianName</td>
+            <td class="fw-semibold text-nowrap">@a.Price.ToString("N2") ₺</td>
+            <td><span class="badge badge-soft bg-@Tr.Badge(a.Status)">@Tr.Status(a.Status)</span></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-soft-bordo" asp-action="Details" asp-route-id="@a.Id" title="Detay">
+                <i class="bi bi-eye me-1"></i>Detay
+              </a>
+              @if (staff && a.Status == "Bekliyor")
+              {
+                <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline">
+                  <button class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg me-1"></i>Onayla</button>
+                </form>
+                <form asp-action="Reject" asp-route-id="@a.Id" method="post" class="d-inline">
+                  <button class="btn btn-sm btn-outline-warning text-dark" title="Reddet"><i class="bi bi-x-lg me-1"></i>Reddet</button>
+                </form>
+              }
+              @if (staff && a.Status == "Onaylandi")
+              {
+                <a class="btn btn-sm btn-primary" asp-action="Complete" asp-route-id="@a.Id">
+                  <i class="bi bi-journal-check me-1"></i>Muayene Notu
+                </a>
+              }
+              @if (!User.IsInRole("Veteriner") && a.Status == "Bekliyor")
+              {
+                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@a.Id" title="Düzenle">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              }
+              @if (!User.IsInRole("Veteriner") && (User.IsInRole("Admin") || a.Status == "Bekliyor"))
+              {
+                <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Randevu silinsin mi?')">
+                  <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                </form>
+              }
+            </td>
+          </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+@section Scripts {
+<script>
+  $('.filter-btn').on('click', function () {
+    $('.filter-btn').removeClass('btn-primary').addClass('btn-outline-secondary');
+    $(this).removeClass('btn-outline-secondary').addClass('btn-primary');
+    var st = $(this).data('status');
+    $('#apptTable tbody tr').each(function () {
+      $(this).toggle(st === 'ALL' || $(this).data('status') === st);
+    });
+  });
+</script>
+}

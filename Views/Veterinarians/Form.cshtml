@@ -1,20 +1,117 @@
 @model VetFormVm
-@{ var isNew = Model.Id == 0; ViewData["Title"] = isNew ? "Hekim Ekle" : "Hekim Düzenle"; }
-<h2>@ViewData["Title"]</h2>
-<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
-  <input type="hidden" asp-for="Id" />
-  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-  <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
-  @if (isNew)
-  {
-    <div class="row">
-      <div class="col mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
-      <div class="col mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" type="password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
+@{
+  var isNew = Model.Id == 0;
+  ViewData["Title"] = isNew ? "Hekim Ekle" : "Hekim Düzenle";
+  var specialties = (List<SelectListItem>)ViewBag.Specialties;
+  var allSvcs = (List<ClinicService>)ViewBag.AllSvcs;
+}
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">@ViewData["Title"]</h2>
+    <p class="page-subtitle">Hekimin bağlı olduğu kliniği, uzmanlık alanlarını ve verebildiği hizmetleri seçin.</p>
+  </div>
+</div>
+
+<div class="card p-4" style="max-width: 760px;">
+  <form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" placeholder="Dr. ..." />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+      </div>
+      <div class="col-md-6">
+        <label asp-for="ClinicId" class="form-label"></label>
+        <select asp-for="ClinicId" asp-items="ViewBag.Clinics" class="form-select">
+          <option value="0">Seçiniz</option>
+        </select>
+        <span asp-validation-for="ClinicId" class="text-danger small"></span>
+      </div>
     </div>
+
+    @if (isNew)
+    {
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label asp-for="Email" class="form-label"></label>
+          <input asp-for="Email" class="form-control" placeholder="hekim@vetklinik.com" />
+          <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+          <label asp-for="Password" class="form-label"></label>
+          <input asp-for="Password" type="password" class="form-control" />
+          <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+      </div>
+    }
+    else
+    {
+      <div class="mb-3">
+        <label class="form-label">Giriş E-postası</label>
+        <input class="form-control bg-light" value="@Model.Email" readonly />
+      </div>
+    }
+
+    <div class="mb-3">
+      <label asp-for="SpecialtyIds" class="form-label"></label>
+      <div class="d-flex flex-wrap gap-2 p-3 rounded-3 border" style="background-color: #FCF9F4;">
+        @foreach (var sp in specialties)
+        {
+          var id = $"sp_{sp.Value}";
+          <div class="form-check form-check-inline m-0">
+            <input class="form-check-input" type="checkbox" name="SpecialtyIds" value="@sp.Value" id="@id" checked="@sp.Selected" />
+            <label class="form-check-label small" for="@id">@sp.Text</label>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label asp-for="ServiceIds" class="form-label"></label>
+      <div id="serviceList" class="d-flex flex-wrap gap-2 p-3 rounded-3 border" style="background-color: #FCF9F4;">
+        @foreach (var s in allSvcs)
+        {
+          var id = $"svc_{s.Id}";
+          var isChecked = Model.ServiceIds.Contains(s.Id);
+          <div class="form-check form-check-inline m-0 svc-item" data-clinic="@s.ClinicId">
+            <input class="form-check-input" type="checkbox" name="ServiceIds" value="@s.Id" id="@id" checked="@isChecked" />
+            <label class="form-check-label small" for="@id">@s.Name <span class="text-muted">(@s.Clinic?.Name)</span></label>
+          </div>
+        }
+        <span id="noSvcMsg" class="text-muted small d-none">Önce klinik seçiniz.</span>
+      </div>
+      <div class="form-text">Seçilen kliniğe ait hizmetler otomatik filtrelenir.</div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary px-4"><i class="bi bi-check2 me-1"></i>Kaydet</button>
+      <a class="btn btn-outline-secondary" asp-action="Index">İptal</a>
+    </div>
+  </form>
+</div>
+
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+<script>
+  function filterServices() {
+    var cid = $('#ClinicId').val();
+    var visibleCount = 0;
+    $('.svc-item').each(function () {
+      var match = cid && cid !== '0' && String($(this).data('clinic')) === String(cid);
+      $(this).toggle(match);
+      if (!match) {
+        $(this).find('input[type="checkbox"]').prop('checked', false);
+      } else {
+        visibleCount++;
+      }
+    });
+    $('#noSvcMsg').toggleClass('d-none', visibleCount > 0);
   }
-  <div class="mb-3"><label asp-for="ClinicId" class="form-label"></label><select asp-for="ClinicId" asp-items="ViewBag.Clinics" class="form-select"><option value="">Seçiniz</option></select><span asp-validation-for="ClinicId" class="text-danger"></span></div>
-  <div class="mb-3"><label asp-for="SpecialtyIds" class="form-label"></label><select asp-for="SpecialtyIds" asp-items="ViewBag.Specialties" class="form-select" multiple></select><div class="form-text">Ctrl ile birden fazla seçebilirsiniz.</div></div>
-  <div class="mb-3"><label asp-for="ServiceIds" class="form-label"></label><select asp-for="ServiceIds" asp-items="ViewBag.Svcs" class="form-select" multiple></select><div class="form-text">Yalnızca seçilen kliniğe ait hizmetler kaydedilir.</div></div>
-  <button class="btn btn-success">Kaydet</button> <a class="btn btn-secondary" asp-action="Index">İptal</a>
-</form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+  $('#ClinicId').on('change', filterServices);
+  filterServices();
+</script>
+}

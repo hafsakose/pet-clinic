@@ -1,13 +1,42 @@
 @model RegisterVm
 @{ ViewData["Title"] = "Üye Ol"; }
-<div class="row justify-content-center"><div class="col-md-5">
-<h2>Üye Ol</h2>
-<form asp-action="Register" method="post">
-  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-  <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
-  <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
-  <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
-  <div class="mb-3"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
-  <button class="btn btn-success">Kayıt Ol</button>
-</form></div></div>
+
+<div class="card auth-card p-4 p-md-5">
+  <div class="text-center mb-4">
+    <div class="auth-icon"><i class="bi bi-person-plus"></i></div>
+    <h2 class="h4 fw-bold mb-1">Yeni Üyelik Oluştur</h2>
+    <p class="text-muted small mb-0">Evcil dostlarınızı ekleyin ve online veteriner randevusu alın.</p>
+  </div>
+
+  <form asp-action="Register" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+    <div class="mb-3">
+      <label asp-for="FullName" class="form-label"></label>
+      <input asp-for="FullName" class="form-control" placeholder="Adınız Soyadınız" autocomplete="name" />
+      <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+      <label asp-for="Email" class="form-label"></label>
+      <input asp-for="Email" class="form-control" placeholder="ornek@eposta.com" autocomplete="email" />
+      <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+      <label asp-for="Password" class="form-label"></label>
+      <input asp-for="Password" class="form-control" placeholder="En az 3 karakter" autocomplete="new-password" />
+      <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+    <div class="mb-4">
+      <label asp-for="ConfirmPassword" class="form-label"></label>
+      <input asp-for="ConfirmPassword" class="form-control" placeholder="Şifrenizi tekrar girin" autocomplete="new-password" />
+      <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+    <button class="btn btn-primary w-100 py-2 mb-3">
+      <i class="bi bi-check2-circle me-1"></i>Kayıt Ol
+    </button>
+    <div class="text-center small text-muted">
+      Zaten üye misiniz? <a asp-action="Login" class="fw-semibold">Giriş Yapın</a>
+    </div>
+  </form>
+</div>
+
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
