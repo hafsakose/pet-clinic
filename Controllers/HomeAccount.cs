@@ -54,7 +54,13 @@ public class AccountController(UserManager<ApplicationUser> um, SignInManager<Ap
     public IActionResult AccessDenied() => View();
 
     [Authorize]
-    public async Task<IActionResult> Profile() => View(await um.GetUserAsync(User));
+    public async Task<IActionResult> Profile()
+    {
+        var user = await um.GetUserAsync(User);
+        if (user == null) return RedirectToAction(nameof(Login));
+        ViewBag.Roles = await um.GetRolesAsync(user);
+        return View(user);
+    }
 
     /// <summary>MCP istemcisi için kişisel anahtar üretir; yalnızca bir kez gösterilir, veritabanında özeti saklanır.</summary>
     [Authorize, HttpPost, ValidateAntiForgeryToken]

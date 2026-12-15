@@ -20,6 +20,7 @@ public class ClinicsController(AppDbContext db) : Controller
         if (c.OpenTime >= c.CloseTime) ModelState.AddModelError(nameof(c.CloseTime), "Kapanış saati açılıştan sonra olmalıdır.");
         if (!ModelState.IsValid) return View("Form", c);
         db.Add(c); await db.SaveChangesAsync();
+        TempData["Ok"] = "Klinik eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -29,9 +30,16 @@ public class ClinicsController(AppDbContext db) : Controller
     public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Address,OpenTime,CloseTime")] Clinic c)
     {
         if (id != c.Id) return NotFound();
+        var existing = await db.Clinics.FindAsync(id);
+        if (existing == null) return NotFound();
         if (c.OpenTime >= c.CloseTime) ModelState.AddModelError(nameof(c.CloseTime), "Kapanış saati açılıştan sonra olmalıdır.");
         if (!ModelState.IsValid) return View("Form", c);
-        db.Update(c); await db.SaveChangesAsync();
+        existing.Name = c.Name;
+        existing.Address = c.Address;
+        existing.OpenTime = c.OpenTime;
+        existing.CloseTime = c.CloseTime;
+        await db.SaveChangesAsync();
+        TempData["Ok"] = "Klinik güncellendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -40,7 +48,7 @@ public class ClinicsController(AppDbContext db) : Controller
     {
         var c = await db.Clinics.FindAsync(id);
         if (c == null) return NotFound();
-        try { db.Remove(c); await db.SaveChangesAsync(); }
+        try { db.Remove(c); await db.SaveChangesAsync(); TempData["Ok"] = "Klinik silindi."; }
         catch (DbUpdateException) { TempData["Error"] = "Bu kliniğe bağlı hekim/randevu kayıtları olduğu için silinemedi."; }
         return RedirectToAction(nameof(Index));
     }
@@ -60,6 +68,7 @@ public class ServicesController(AppDbContext db) : Controller
         if (!await db.Clinics.AnyAsync(c => c.Id == s.ClinicId)) ModelState.AddModelError(nameof(s.ClinicId), "Klinik seçiniz.");
         if (!ModelState.IsValid) { await Lists(s.ClinicId); return View("Form", s); }
         db.Add(s); await db.SaveChangesAsync();
+        TempData["Ok"] = "Hizmet eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -74,8 +83,16 @@ public class ServicesController(AppDbContext db) : Controller
     public async Task<IActionResult> Edit(int id, [Bind("Id,ClinicId,Name,DurationMinutes,Price")] ClinicService s)
     {
         if (id != s.Id) return NotFound();
+        var existing = await db.ClinicServices.FindAsync(id);
+        if (existing == null) return NotFound();
+        if (!await db.Clinics.AnyAsync(c => c.Id == s.ClinicId)) ModelState.AddModelError(nameof(s.ClinicId), "Klinik seçiniz.");
         if (!ModelState.IsValid) { await Lists(s.ClinicId); return View("Form", s); }
-        db.Update(s); await db.SaveChangesAsync();
+        existing.ClinicId = s.ClinicId;
+        existing.Name = s.Name;
+        existing.DurationMinutes = s.DurationMinutes;
+        existing.Price = s.Price;
+        await db.SaveChangesAsync();
+        TempData["Ok"] = "Hizmet güncellendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -84,7 +101,7 @@ public class ServicesController(AppDbContext db) : Controller
     {
         var s = await db.ClinicServices.FindAsync(id);
         if (s == null) return NotFound();
-        try { db.Remove(s); await db.SaveChangesAsync(); }
+        try { db.Remove(s); await db.SaveChangesAsync(); TempData["Ok"] = "Hizmet silindi."; }
         catch (DbUpdateException) { TempData["Error"] = "Bu hizmete ait randevular olduğu için silinemedi."; }
         return RedirectToAction(nameof(Index));
     }
@@ -97,8 +114,8 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
     {
         ViewBag.Clinics = new SelectList(await db.Clinics.OrderBy(c => c.Name).ToListAsync(), "Id", "Name", vm.ClinicId);
         ViewBag.Specialties = (await db.Specialties.OrderBy(s => s.Name).ToListAsync()).Select(s => new SelectListItem(s.Name, s.Id.ToString(), vm.SpecialtyIds.Contains(s.Id))).ToList();
-        ViewBag.Svcs = (await db.ClinicServices.Include(s => s.Clinic).OrderBy(s => s.Clinic!.Name).ThenBy(s => s.Name).ToListAsync())
-            .Select(s => new SelectListItem($"{s.Clinic!.Name} - {s.Name}", s.Id.ToString(), vm.ServiceIds.Contains(s.Id))).ToList();
+        var allSvcs = await db.ClinicServices.Include(s => s.Clinic).OrderBy(s => s.Clinic!.Name).ThenBy(s => s.Name).ToListAsync();
+        ViewBag.AllSvcs = allSvcs;
     }
 
     public async Task<IActionResult> Index() => View(await db.Veterinarians.Include(v => v.Clinic).Include(v => v.Specialties).Include(v => v.Services).Include(v => v.User).OrderBy(v => v.FullName).ToListAsync());
@@ -117,6 +134,7 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
         var vet = new Veterinarian { UserId = user.Id, FullName = vm.FullName, ClinicId = vm.ClinicId };
         await Apply(vet, vm);
         db.Add(vet); await db.SaveChangesAsync();
+        TempData["Ok"] = $"{vm.FullName} eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -130,9 +148,9 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
 
     public async Task<IActionResult> Edit(int id)
     {
-        var v = await db.Veterinarians.Include(x => x.Specialties).Include(x => x.Services).FirstOrDefaultAsync(x => x.Id == id);
+        var v = await db.Veterinarians.Include(x => x.User).Include(x => x.Specialties).Include(x => x.Services).FirstOrDefaultAsync(x => x.Id == id);
         if (v == null) return NotFound();
-        var vm = new VetFormVm { Id = v.Id, FullName = v.FullName, ClinicId = v.ClinicId, Email = "-", Password = "---",
+        var vm = new VetFormVm { Id = v.Id, FullName = v.FullName, ClinicId = v.ClinicId, Email = v.User?.Email ?? "-", Password = "---",
             SpecialtyIds = v.Specialties.Select(s => s.Id).ToList(), ServiceIds = v.Services.Select(s => s.Id).ToList() };
         await Lists(vm); return View("Form", vm);
     }
@@ -141,11 +159,13 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
     public async Task<IActionResult> Edit(int id, VetFormVm vm)
     {
         ModelState.Remove(nameof(vm.Email)); ModelState.Remove(nameof(vm.Password));
-        var v = await db.Veterinarians.Include(x => x.Specialties).Include(x => x.Services).FirstOrDefaultAsync(x => x.Id == id);
+        var v = await db.Veterinarians.Include(x => x.User).Include(x => x.Specialties).Include(x => x.Services).FirstOrDefaultAsync(x => x.Id == id);
         if (v == null) return NotFound();
-        if (!ModelState.IsValid) { vm.Id = id; await Lists(vm); return View("Form", vm); }
+        if (!ModelState.IsValid) { vm.Id = id; vm.Email = v.User?.Email ?? "-"; await Lists(vm); return View("Form", vm); }
         await Apply(v, vm);
+        if (v.User != null) v.User.FullName = vm.FullName;
         await db.SaveChangesAsync();
+        TempData["Ok"] = "Veteriner hekim güncellendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -158,6 +178,7 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
         {
             db.Remove(v); await db.SaveChangesAsync();
             var u = await um.FindByIdAsync(v.UserId); if (u != null) await um.DeleteAsync(u);
+            TempData["Ok"] = "Veteriner hekim silindi.";
         }
         catch (DbUpdateException) { TempData["Error"] = "Bu hekime ait randevular olduğu için silinemedi."; }
         return RedirectToAction(nameof(Index));
@@ -166,7 +187,7 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
     // --- Müsaitlik saatleri ---
     public async Task<IActionResult> Availability(int id)
     {
-        var v = await db.Veterinarians.Include(x => x.Availabilities).FirstOrDefaultAsync(x => x.Id == id);
+        var v = await db.Veterinarians.Include(x => x.Clinic).Include(x => x.Availabilities).FirstOrDefaultAsync(x => x.Id == id);
         return v == null ? NotFound() : View(v);
     }
 
@@ -175,9 +196,18 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
     {
         if (!await db.Veterinarians.AnyAsync(v => v.Id == id)) return NotFound();
         if (start >= end) TempData["Error"] = "Bitiş saati başlangıçtan sonra olmalıdır.";
-        else if (await db.VetAvailabilities.ToListAsync() is var all && all.Any(a => a.VeterinarianId == id && a.DayOfWeek == day && start < a.EndTime && end > a.StartTime))
-            TempData["Error"] = "Bu aralık mevcut bir müsaitlik aralığıyla çakışıyor.";
-        else { db.VetAvailabilities.Add(new VetAvailability { VeterinarianId = id, DayOfWeek = day, StartTime = start, EndTime = end }); await db.SaveChangesAsync(); }
+        else
+        {
+            var sameDay = await db.VetAvailabilities.Where(a => a.VeterinarianId == id && a.DayOfWeek == day).ToListAsync();
+            if (sameDay.Any(a => start < a.EndTime && end > a.StartTime))
+                TempData["Error"] = "Bu aralık mevcut bir müsaitlik aralığıyla çakışıyor.";
+            else
+            {
+                db.VetAvailabilities.Add(new VetAvailability { VeterinarianId = id, DayOfWeek = day, StartTime = start, EndTime = end });
+                await db.SaveChangesAsync();
+                TempData["Ok"] = "Müsaitlik aralığı eklendi.";
+            }
+        }
         return RedirectToAction(nameof(Availability), new { id });
     }
 
@@ -185,7 +215,7 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
     public async Task<IActionResult> DeleteAvailability(int id, int vetId)
     {
         var a = await db.VetAvailabilities.FirstOrDefaultAsync(x => x.Id == id && x.VeterinarianId == vetId);
-        if (a != null) { db.Remove(a); await db.SaveChangesAsync(); }
+        if (a != null) { db.Remove(a); await db.SaveChangesAsync(); TempData["Ok"] = "Müsaitlik aralığı silindi."; }
         return RedirectToAction(nameof(Availability), new { id = vetId });
     }
 }

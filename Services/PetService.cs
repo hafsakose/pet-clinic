@@ -29,7 +29,12 @@ public class PetService(AppDbContext db) : IPetService
         Query(u).Include(p => p.Owner).OrderBy(p => p.Name).ToListAsync();
 
     public Task<Pet?> GetAsync(int id, UserContext u) =>
-        Query(u).Include(p => p.Owner).Include(p => p.Vaccinations).FirstOrDefaultAsync(p => p.Id == id);
+        Query(u)
+            .Include(p => p.Owner)
+            .Include(p => p.Vaccinations)
+            .Include(p => p.Appointments).ThenInclude(a => a.Service)
+            .Include(p => p.Appointments).ThenInclude(a => a.Veterinarian)
+            .FirstOrDefaultAsync(p => p.Id == id);
 
     public async Task<Pet?> FindByNameAsync(string ownerId, string name)
     {

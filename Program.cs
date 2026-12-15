@@ -10,6 +10,14 @@ using VetClinic.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// macOS AirPlay Receiver 5000 portunu kullandığı için varsayılan portu 5180'e al.
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS"))
+    && !args.Any(a => a.StartsWith("--urls", StringComparison.OrdinalIgnoreCase))
+    && string.IsNullOrEmpty(builder.Configuration["Urls"]))
+{
+    builder.WebHost.UseUrls("http://localhost:5180");
+}
+
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=vetclinic.db"));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>

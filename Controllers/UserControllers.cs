@@ -25,9 +25,11 @@ public class PetsController(IPetService pets, IWebHostEnvironment env) : Control
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Uye")]
     public async Task<IActionResult> Create(PetFormVm vm)
     {
-        var photo = await SavePhoto(vm.Photo);
+        ValidatePetForm(vm);
         if (!ModelState.IsValid) { ViewBag.Species = new SelectList(SpeciesList, vm.Species); return View("Form", vm); }
+        var photo = await SavePhotoAsync(vm.Photo);
         await pets.CreateAsync(User.ToContext().UserId, new Pet { Name = vm.Name, Species = vm.Species, Breed = vm.Breed, BirthDate = vm.BirthDate!.Value, Weight = vm.Weight!.Value, PhotoPath = photo });
+        TempData["Ok"] = $"{vm.Name} eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -43,26 +45,41 @@ public class PetsController(IPetService pets, IWebHostEnvironment env) : Control
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Uye,Admin")]
     public async Task<IActionResult> Edit(int id, PetFormVm vm)
     {
-        var photo = await SavePhoto(vm.Photo);
+        ValidatePetForm(vm);
         if (!ModelState.IsValid) { ViewBag.Species = new SelectList(SpeciesList, vm.Species); return View("Form", vm); }
+        var photo = await SavePhotoAsync(vm.Photo);
         var r = await pets.UpdateAsync(User.ToContext(), new Pet { Id = id, Name = vm.Name, Species = vm.Species, Breed = vm.Breed, BirthDate = vm.BirthDate!.Value, Weight = vm.Weight!.Value, PhotoPath = photo });
-        return r.Success ? RedirectToAction(nameof(Details), new { id }) : StatusCode(r.Code == 404 ? 404 : 403);
+        if (!r.Success) return StatusCode(r.Code == 404 ? 404 : 403);
+        TempData["Ok"] = "Evcil hayvan bilgileri güncellendi.";
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Uye,Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var r = await pets.DeleteAsync(User.ToContext(), id);
-        return r.Success ? RedirectToAction(nameof(Index)) : StatusCode(r.Code == 404 ? 404 : 403);
+        if (!r.Success) return StatusCode(r.Code == 404 ? 404 : 403);
+        TempData["Ok"] = "Evcil hayvan kaydı silindi.";
+        return RedirectToAction(nameof(Index));
     }
 
-    private async Task<string?> SavePhoto(IFormFile? f)
+    private void ValidatePetForm(PetFormVm vm)
+    {
+        if (vm.BirthDate.HasValue && vm.BirthDate.Value.Date > DateTime.Today)
+            ModelState.AddModelError(nameof(PetFormVm.BirthDate), "Doğum tarihi bugünden ileri olamaz.");
+
+        if (vm.Photo == null || vm.Photo.Length == 0) return;
+        var ext = Path.GetExtension(vm.Photo.FileName).ToLowerInvariant();
+        if (!Allowed.Contains(ext)) ModelState.AddModelError(nameof(PetFormVm.Photo), "Yalnızca jpg, png veya webp yüklenebilir.");
+        if (vm.Photo.Length > 2 * 1024 * 1024) ModelState.AddModelError(nameof(PetFormVm.Photo), "Fotoğraf en fazla 2 MB olabilir.");
+    }
+
+    private async Task<string?> SavePhotoAsync(IFormFile? f)
     {
         if (f == null || f.Length == 0) return null;
         var ext = Path.GetExtension(f.FileName).ToLowerInvariant();
-        if (!Allowed.Contains(ext)) { ModelState.AddModelError(nameof(PetFormVm.Photo), "Yalnızca jpg, png veya webp yüklenebilir."); return null; }
-        if (f.Length > 2 * 1024 * 1024) { ModelState.AddModelError(nameof(PetFormVm.Photo), "Fotoğraf en fazla 2 MB olabilir."); return null; }
-        var dir = Path.Combine(env.WebRootPath, "uploads"); Directory.CreateDirectory(dir);
+        var webRoot = env.WebRootPath ?? Path.Combine(env.ContentRootPath, "wwwroot");
+        var dir = Path.Combine(webRoot, "uploads"); Directory.CreateDirectory(dir);
         var name = Guid.NewGuid().ToString("N") + ext;
         await using var fs = System.IO.File.Create(Path.Combine(dir, name));
         await f.CopyToAsync(fs);
@@ -90,6 +107,7 @@ public class VaccinationsController(IVaccinationService vacc, IPetService pets) 
         if (!ModelState.IsValid) return View("Form", v);
         var r = await vacc.CreateAsync(User.ToContext(), v);
         if (!r.Success) { ModelState.AddModelError("", r.Error!); return View("Form", v); }
+        TempData["Ok"] = "Aşı kaydı eklendi.";
         return RedirectToAction("Details", "Pets", new { id = v.PetId });
     }
 
@@ -110,6 +128,7 @@ public class VaccinationsController(IVaccinationService vacc, IPetService pets) 
         var r = await vacc.UpdateAsync(User.ToContext(), v);
         if (r.Code == 404 && !r.Success) return NotFound();
         if (!r.Success) { ModelState.AddModelError("", r.Error!); return View("Form", v); }
+        TempData["Ok"] = "Aşı kaydı güncellendi.";
         return RedirectToAction("Details", "Pets", new { id = r.Data!.PetId });
     }
 
@@ -117,6 +136,7 @@ public class VaccinationsController(IVaccinationService vacc, IPetService pets) 
     public async Task<IActionResult> Delete(int id)
     {
         var r = await vacc.DeleteAsync(User.ToContext(), id);
+        if (r.Success) TempData["Ok"] = "Aşı kaydı silindi.";
         return r.Success ? RedirectToAction("Details", "Pets", new { id = r.Data }) : NotFound();
     }
 }

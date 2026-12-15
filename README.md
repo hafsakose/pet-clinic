@@ -28,7 +28,7 @@ ASP.NET Core MVC (.NET 10) ile geliştirilmiş; kliniklerin hizmetlerini, veteri
 
 | Rol | E-posta | Şifre |
 |---|---|---|
-| Admin | `ogrencinumarasi@sakarya.edu.tr` (appsettings.json -> `Seed:AdminEmail`) | `sau` |
+| Admin | `ogrencinumarasi@sakarya.edu.tr` (appsettings.json -> `Seed:AdminEmail`) | `SAU` |
 | Veteriner | `vet@vetklinik.com`, `vet2@vetklinik.com` | `vet` |
 | Üye | `uye@vetklinik.com` (kayıt sayfasından yenisi de açılır) | `uye` |
 
@@ -41,7 +41,7 @@ ASP.NET Core MVC (.NET 10) ile geliştirilmiş; kliniklerin hizmetlerini, veteri
 ```bash
 dotnet restore
 dotnet run --project VetClinic.csproj
-# http://localhost:5000 (konsolda yazan adres)
+# http://localhost:5180 (konsolda yazan adres)
 ```
 
 Veritabanı ilk çalıştırmada otomatik oluşur. Migration ile kullanmak için:
@@ -147,13 +147,13 @@ Uç: `POST/GET /mcp` (Streamable HTTP), `RequireAuthorization()` ile korunur. Ar
 ### MCP Inspector ile test
 1. Uygulamayı çalıştırın, `uye@vetklinik.com` ile girip **Profil -> Anahtar Oluştur** ile anahtarı kopyalayın.
 2. `npx @modelcontextprotocol/inspector`
-3. Transport: **Streamable HTTP**, URL: `http://localhost:5000/mcp`, Authentication/Header: `Authorization: Bearer <anahtar>` -> Connect -> Tools -> List Tools.
+3. Transport: **Streamable HTTP**, URL: `http://localhost:5180/mcp`, Authentication/Header: `Authorization: Bearer <anahtar>` -> Connect -> Tools -> List Tools.
 4. `asi_takvimi` -> `hayvanAdi: Pamuk` çağırın.
 
 ### Claude Desktop / VS Code
 ```json
 { "mcpServers": { "pati-vet": { "command": "npx",
-  "args": ["mcp-remote", "http://localhost:5000/mcp", "--header", "Authorization: Bearer <anahtar>"] } } }
+  "args": ["mcp-remote", "http://localhost:5180/mcp", "--header", "Authorization: Bearer <anahtar>"] } } }
 ```
 
 ![MCP Inspector](docs/mcp-inspector.png)
