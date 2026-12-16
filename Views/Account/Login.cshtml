@@ -1,5 +1,8 @@
 @model LoginVm
-@{ ViewData["Title"] = "Giriş Yap"; }
+@{
+  ViewData["Title"] = "Giriş Yap";
+  var hasErrors = ViewData.ModelState.TryGetValue(string.Empty, out var entry) && entry.Errors.Count > 0;
+}
 
 <div class="card auth-card p-4 p-md-5">
   <div class="text-center mb-4">
@@ -8,30 +11,94 @@
     <p class="text-muted small mb-0">Hesabınıza giriş yaparak randevu ve hayvan kayıtlarınızı yönetin.</p>
   </div>
 
-  <form asp-action="Login" method="post">
+  <form asp-controller="Account" asp-action="Login" method="post" id="loginForm">
     <input type="hidden" asp-for="ReturnUrl" />
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+    @if (hasErrors)
+    {
+      <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+    }
+
     <div class="mb-3">
       <label asp-for="Email" class="form-label"></label>
-      <input asp-for="Email" class="form-control" placeholder="ornek@vetklinik.com" autocomplete="username" />
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+        <input asp-for="Email" class="form-control border-start-0" placeholder="ornek@vetklinik.com" autocomplete="username" />
+      </div>
       <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
+
     <div class="mb-3">
       <label asp-for="Password" class="form-label"></label>
-      <input asp-for="Password" class="form-control" placeholder="••••••" autocomplete="current-password" />
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+        <input asp-for="Password" class="form-control border-start-0 border-end-0" placeholder="••••••" autocomplete="current-password" />
+        <button type="button" class="btn btn-outline-secondary border-start-0" id="togglePwdBtn" aria-label="Şifreyi göster veya gizle">
+          <i class="bi bi-eye" id="togglePwdIcon"></i>
+        </button>
+      </div>
       <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
-    <div class="form-check mb-4">
-      <input asp-for="RememberMe" class="form-check-input" />
-      <label asp-for="RememberMe" class="form-check-label small"></label>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="form-check m-0">
+        <input asp-for="RememberMe" class="form-check-input" />
+        <label asp-for="RememberMe" class="form-check-label small"></label>
+      </div>
+      <a asp-controller="Home" asp-action="Index" class="small text-muted">Ana Sayfa</a>
     </div>
-    <button class="btn btn-primary w-100 py-2 mb-3">
+
+    <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
       <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
     </button>
-    <div class="text-center small text-muted">
-      Hesabınız yok mu? <a asp-action="Register" class="fw-semibold">Hemen Üye Olun</a>
+
+    <div class="text-center small text-muted mb-4">
+      Hesabınız yok mu? <a asp-controller="Account" asp-action="Register" class="fw-semibold">Hemen Üye Olun</a>
+    </div>
+
+    <div class="pt-3 border-top">
+      <div class="small fw-semibold text-muted mb-2 text-center">Hızlı Test Hesapları</div>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <button type="button" class="btn btn-sm btn-soft-bordo demo-fill" data-email="uye@vetklinik.com" data-pwd="uye">
+          <i class="bi bi-person me-1"></i>Üye
+        </button>
+        <button type="button" class="btn btn-sm btn-soft-bordo demo-fill" data-email="vet@vetklinik.com" data-pwd="vet">
+          <i class="bi bi-heart-pulse me-1"></i>Veteriner
+        </button>
+        <button type="button" class="btn btn-sm btn-soft-bordo demo-fill" data-email="ogrencinumarasi@sakarya.edu.tr" data-pwd="SAU">
+          <i class="bi bi-shield-check me-1"></i>Admin
+        </button>
+      </div>
     </div>
   </form>
 </div>
 
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+  <script>
+    (function () {
+      var pwdInput = document.getElementById('Password');
+      var emailInput = document.getElementById('Email');
+      var toggleBtn = document.getElementById('togglePwdBtn');
+      var toggleIcon = document.getElementById('togglePwdIcon');
+
+      if (toggleBtn && pwdInput) {
+        toggleBtn.addEventListener('click', function () {
+          var isHidden = pwdInput.type === 'password';
+          pwdInput.type = isHidden ? 'text' : 'password';
+          toggleIcon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+      }
+
+      document.querySelectorAll('.demo-fill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (emailInput) emailInput.value = btn.getAttribute('data-email') || '';
+          if (pwdInput) pwdInput.value = btn.getAttribute('data-pwd') || '';
+          if (window.jQuery && jQuery.fn.valid) {
+            jQuery('#Email').valid();
+            jQuery('#Password').valid();
+          }
+        });
+      });
+    })();
+  </script>
+}

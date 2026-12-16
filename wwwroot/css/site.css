@@ -273,11 +273,16 @@ body {
 }
 
 .form-control,
-.form-select {
+.form-select,
+.input-group-text {
   background-color: #FFFFFF;
   border-color: var(--bej-kenar);
   border-radius: 10px;
   padding: 0.58rem 0.85rem;
+}
+
+.input-group .btn-outline-secondary {
+  border-color: var(--bej-kenar);
 }
 
 .form-control:focus,

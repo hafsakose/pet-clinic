@@ -18,7 +18,14 @@ public static class SeedData
         foreach (var r in new[] { "Admin", "Veteriner", "Uye" })
             if (!await roles.RoleExistsAsync(r)) await roles.CreateAsync(new IdentityRole(r));
 
-        await EnsureUser(users, cfg["Seed:AdminEmail"]!, "Sistem Yöneticisi", cfg["Seed:AdminPassword"]!, "Admin");
+        var adminEmail = cfg["Seed:AdminEmail"]!;
+        var adminPwd = cfg["Seed:AdminPassword"]!;
+        var adminUser = await EnsureUser(users, adminEmail, "Sistem Yöneticisi", adminPwd, "Admin");
+        if (!await users.CheckPasswordAsync(adminUser, adminPwd))
+        {
+            var token = await users.GeneratePasswordResetTokenAsync(adminUser);
+            await users.ResetPasswordAsync(adminUser, token, adminPwd);
+        }
         if (await db.Clinics.AnyAsync()) return;
 
         var clinic = new Clinic { Name = "Sakarya Pati Veteriner Kliniği", Address = "Serdivan / Sakarya", OpenTime = new(9, 0), CloseTime = new(18, 0) };
