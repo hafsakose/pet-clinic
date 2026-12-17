@@ -194,8 +194,11 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AddAvailability(int id, DayOfWeek day, TimeOnly start, TimeOnly end)
     {
-        if (!await db.Veterinarians.AnyAsync(v => v.Id == id)) return NotFound();
+        var vet = await db.Veterinarians.Include(v => v.Clinic).FirstOrDefaultAsync(v => v.Id == id);
+        if (vet == null) return NotFound();
         if (start >= end) TempData["Error"] = "Bitiş saati başlangıçtan sonra olmalıdır.";
+        else if (vet.Clinic != null && (start < vet.Clinic.OpenTime || end > vet.Clinic.CloseTime))
+            TempData["Error"] = $"Müsaitlik aralığı klinik çalışma saatleri ({vet.Clinic.OpenTime:HH\\:mm}-{vet.Clinic.CloseTime:HH\\:mm}) içinde olmalıdır.";
         else
         {
             var sameDay = await db.VetAvailabilities.Where(a => a.VeterinarianId == id && a.DayOfWeek == day).ToListAsync();
@@ -217,6 +220,60 @@ public class VeterinariansController(AppDbContext db, UserManager<ApplicationUse
         var a = await db.VetAvailabilities.FirstOrDefaultAsync(x => x.Id == id && x.VeterinarianId == vetId);
         if (a != null) { db.Remove(a); await db.SaveChangesAsync(); TempData["Ok"] = "Müsaitlik aralığı silindi."; }
         return RedirectToAction(nameof(Availability), new { id = vetId });
+    }
+}
+
+[Authorize(Roles = "Admin")]
+public class SpecialtiesController(AppDbContext db) : Controller
+{
+    public async Task<IActionResult> Index() =>
+        View(await db.Specialties.Include(s => s.Veterinarians).OrderBy(s => s.Name).ToListAsync());
+
+    public IActionResult Create() => View("Form", new Specialty());
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("Name")] Specialty s)
+    {
+        s.Name = s.Name.Trim();
+        if (await db.Specialties.AnyAsync(x => x.Name.ToLower() == s.Name.ToLower()))
+            ModelState.AddModelError(nameof(s.Name), "Bu uzmanlık alanı zaten mevcut.");
+        if (!ModelState.IsValid) return View("Form", s);
+        db.Specialties.Add(s); await db.SaveChangesAsync();
+        TempData["Ok"] = "Uzmanlık alanı eklendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Edit(int id) => await db.Specialties.FindAsync(id) is { } s ? View("Form", s) : NotFound();
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Name")] Specialty s)
+    {
+        if (id != s.Id) return NotFound();
+        var existing = await db.Specialties.FindAsync(id);
+        if (existing == null) return NotFound();
+        s.Name = s.Name.Trim();
+        if (await db.Specialties.AnyAsync(x => x.Id != id && x.Name.ToLower() == s.Name.ToLower()))
+            ModelState.AddModelError(nameof(s.Name), "Bu uzmanlık alanı zaten mevcut.");
+        if (!ModelState.IsValid) return View("Form", s);
+        existing.Name = s.Name;
+        await db.SaveChangesAsync();
+        TempData["Ok"] = "Uzmanlık alanı güncellendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var s = await db.Specialties.Include(x => x.Veterinarians).FirstOrDefaultAsync(x => x.Id == id);
+        if (s == null) return NotFound();
+        if (s.Veterinarians.Any())
+        {
+            TempData["Error"] = "Bu uzmanlık alanına bağlı hekimler olduğu için silinemedi.";
+            return RedirectToAction(nameof(Index));
+        }
+        db.Specialties.Remove(s); await db.SaveChangesAsync();
+        TempData["Ok"] = "Uzmanlık alanı silindi.";
+        return RedirectToAction(nameof(Index));
     }
 }
 

@@ -1,0 +1,41 @@
+@model List<Specialty>
+@{ ViewData["Title"] = "Uzmanlık Alanları"; }
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title">Uzmanlık Alanları</h2>
+    <p class="page-subtitle">Veteriner hekimlere atanabilen uzmanlık dalları</p>
+  </div>
+  <a class="btn btn-primary" asp-action="Create">
+    <i class="bi bi-plus-lg me-1"></i>Yeni Uzmanlık
+  </a>
+</div>
+
+<div class="card table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Uzmanlık Alanı</th>
+          <th>Bağlı Hekim Sayısı</th>
+          <th class="text-end">İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+      @foreach (var s in Model)
+      {
+        <tr>
+          <td class="fw-semibold"><span class="badge-specialty">@s.Name</span></td>
+          <td>@s.Veterinarians.Count hekim</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@s.Id"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+            <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Uzmanlık alanı silinsin mi?')">
+              <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>

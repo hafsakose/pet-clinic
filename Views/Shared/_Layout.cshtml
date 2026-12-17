@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>@ViewData["Title"] - Pati Veteriner</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236B1D2F'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -50,7 +51,7 @@
         }
         @if (User.IsInRole("Admin"))
         {
-          var isAdminPage = currentController is "Clinics" or "Services" or "Veterinarians" or "Reports";
+          var isAdminPage = currentController is "Clinics" or "Services" or "Veterinarians" or "Specialties" or "Reports";
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle px-3 @(isAdminPage ? "active" : "")"
                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -70,6 +71,11 @@
               <li>
                 <a class="dropdown-item @(currentController == "Veterinarians" ? "active" : "")" asp-controller="Veterinarians" asp-action="Index">
                   <i class="bi bi-person-badge me-2"></i>Veterinerler
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item @(currentController == "Specialties" ? "active" : "")" asp-controller="Specialties" asp-action="Index">
+                  <i class="bi bi-award me-2"></i>Uzmanlık Alanları
                 </a>
               </li>
               <li><hr class="dropdown-divider my-1" /></li>

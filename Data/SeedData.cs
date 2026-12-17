@@ -26,7 +26,11 @@ public static class SeedData
             var token = await users.GeneratePasswordResetTokenAsync(adminUser);
             await users.ResetPasswordAsync(adminUser, token, adminPwd);
         }
-        if (await db.Clinics.AnyAsync()) return;
+        if (await db.Clinics.AnyAsync())
+        {
+            await SeedSampleAppointmentsAsync(db);
+            return;
+        }
 
         var clinic = new Clinic { Name = "Sakarya Pati Veteriner Kliniği", Address = "Serdivan / Sakarya", OpenTime = new(9, 0), CloseTime = new(18, 0) };
         db.Clinics.Add(clinic);
@@ -60,6 +64,74 @@ public static class SeedData
         pet.Vaccinations.Add(new Vaccination { VaccineName = "Karma Aşı", DateGiven = DateTime.Today.AddMonths(-11), NextDoseDate = DateTime.Today.AddDays(20) });
         pet.Vaccinations.Add(new Vaccination { VaccineName = "Kuduz", DateGiven = DateTime.Today.AddMonths(-6), NextDoseDate = DateTime.Today.AddMonths(6) });
         db.Pets.Add(pet);
+        await db.SaveChangesAsync();
+
+        await SeedSampleAppointmentsAsync(db, pet, services, vet, vet2);
+    }
+
+    public static async Task SeedSampleAppointmentsAsync(AppDbContext db, Pet? pet = null, ClinicService[]? services = null, Veterinarian? vet = null, Veterinarian? vet2 = null)
+    {
+        if (await db.Appointments.AnyAsync()) return;
+        pet ??= await db.Pets.OrderBy(p => p.Id).FirstOrDefaultAsync();
+        if (pet == null) return;
+        services ??= await db.ClinicServices.OrderBy(s => s.Id).ToArrayAsync();
+        var vets = await db.Veterinarians.OrderBy(v => v.Id).ToListAsync();
+        vet ??= vets.FirstOrDefault();
+        vet2 ??= vets.Skip(1).FirstOrDefault() ?? vet;
+        if (vet == null || services.Length == 0) return;
+
+        static DateTime NextWeekday(DateTime from, int minDaysAhead)
+        {
+            var d = from.Date.AddDays(minDaysAhead);
+            while (d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) d = d.AddDays(1);
+            return d;
+        }
+
+        var pastDay = DateTime.Today.AddDays(-7);
+        while (pastDay.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) pastDay = pastDay.AddDays(-1);
+        var nextDay1 = NextWeekday(DateTime.Today, 1);
+        var nextDay2 = NextWeekday(nextDay1, 1);
+
+        var muayene = services.FirstOrDefault(s => s.Name == "Muayene") ?? services[0];
+        var asi = services.FirstOrDefault(s => s.Name == "Aşı") ?? services[0];
+        var bakim = services.FirstOrDefault(s => s.Name.Contains("Bakım")) ?? services[0];
+
+        db.Appointments.AddRange(
+            new Appointment
+            {
+                PetId = pet.Id,
+                ServiceId = muayene.Id,
+                VeterinarianId = vet.Id,
+                StartTime = pastDay.AddHours(10),
+                EndTime = pastDay.AddHours(10).AddMinutes(muayene.DurationMinutes),
+                DurationMinutes = muayene.DurationMinutes,
+                Price = muayene.Price,
+                Status = AppointmentStatus.Tamamlandi,
+                ExaminationNote = "Genel durum iyi, ateş normal (38.4°C). Diş taşı kontrolü yapıldı, yıllık karma aşı hatırlatıldı."
+            },
+            new Appointment
+            {
+                PetId = pet.Id,
+                ServiceId = asi.Id,
+                VeterinarianId = vet2!.Id,
+                StartTime = nextDay1.AddHours(11),
+                EndTime = nextDay1.AddHours(11).AddMinutes(asi.DurationMinutes),
+                DurationMinutes = asi.DurationMinutes,
+                Price = asi.Price,
+                Status = AppointmentStatus.Onaylandi
+            },
+            new Appointment
+            {
+                PetId = pet.Id,
+                ServiceId = bakim.Id,
+                VeterinarianId = vet.Id,
+                StartTime = nextDay2.AddHours(14).AddMinutes(30),
+                EndTime = nextDay2.AddHours(14).AddMinutes(30 + bakim.DurationMinutes),
+                DurationMinutes = bakim.DurationMinutes,
+                Price = bakim.Price,
+                Status = AppointmentStatus.Bekliyor
+            }
+        );
         await db.SaveChangesAsync();
     }
 

@@ -4,7 +4,13 @@
 <div class="page-header">
   <div>
     <h2 class="page-title">@Model.FullName — Müsaitlik Saatleri</h2>
-    <p class="page-subtitle">@Model.Clinic?.Name · Haftalık çalışma aralıkları</p>
+    <p class="page-subtitle">
+      @Model.Clinic?.Name
+      @if (Model.Clinic != null)
+      {
+        <span>· Klinik Çalışma Saatleri: <strong>@Model.Clinic.OpenTime.ToString("HH:mm") - @Model.Clinic.CloseTime.ToString("HH:mm")</strong></span>
+      }
+    </p>
   </div>
   <a class="btn btn-outline-secondary" asp-action="Index">
     <i class="bi bi-arrow-left me-1"></i>Hekimlere Dön

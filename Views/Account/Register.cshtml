@@ -18,22 +18,40 @@
     }
     <div class="mb-3">
       <label asp-for="FullName" class="form-label"></label>
-      <input asp-for="FullName" class="form-control" placeholder="Adınız Soyadınız" autocomplete="name" />
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person"></i></span>
+        <input asp-for="FullName" class="form-control border-start-0" placeholder="Adınız Soyadınız" autocomplete="name" />
+      </div>
       <span asp-validation-for="FullName" class="text-danger small"></span>
     </div>
     <div class="mb-3">
       <label asp-for="Email" class="form-label"></label>
-      <input asp-for="Email" class="form-control" placeholder="ornek@eposta.com" autocomplete="email" />
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+        <input asp-for="Email" class="form-control border-start-0" placeholder="ornek@eposta.com" autocomplete="email" />
+      </div>
       <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
     <div class="mb-3">
       <label asp-for="Password" class="form-label"></label>
-      <input asp-for="Password" class="form-control" placeholder="En az 3 karakter" autocomplete="new-password" />
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+        <input asp-for="Password" class="form-control border-start-0 border-end-0" placeholder="En az 3 karakter" autocomplete="new-password" />
+        <button type="button" class="btn btn-outline-secondary border-start-0 toggle-pwd" data-target="Password" aria-label="Şifreyi göster veya gizle">
+          <i class="bi bi-eye"></i>
+        </button>
+      </div>
       <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
     <div class="mb-4">
       <label asp-for="ConfirmPassword" class="form-label"></label>
-      <input asp-for="ConfirmPassword" class="form-control" placeholder="Şifrenizi tekrar girin" autocomplete="new-password" />
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock-fill"></i></span>
+        <input asp-for="ConfirmPassword" class="form-control border-start-0 border-end-0" placeholder="Şifrenizi tekrar girin" autocomplete="new-password" />
+        <button type="button" class="btn btn-outline-secondary border-start-0 toggle-pwd" data-target="ConfirmPassword" aria-label="Şifreyi göster veya gizle">
+          <i class="bi bi-eye"></i>
+        </button>
+      </div>
       <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
     </div>
     <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
@@ -45,4 +63,18 @@
   </form>
 </div>
 
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+  <script>
+    document.querySelectorAll('.toggle-pwd').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.getAttribute('data-target'));
+        var icon = btn.querySelector('i');
+        if (!input) return;
+        var isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        if (icon) icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+      });
+    });
+  </script>
+}

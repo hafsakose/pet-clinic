@@ -2,18 +2,19 @@
 @{
   ViewData["Title"] = "Profil";
   var roles = ViewBag.Roles as IList<string> ?? new List<string>();
+  var vet = ViewBag.VetSchedule as Veterinarian;
 }
 
 <div class="page-header">
   <div>
     <h2 class="page-title">Profilim</h2>
-    <p class="page-subtitle">Hesap bilgileriniz ve API / MCP erişim anahtarı yönetimi</p>
+    <p class="page-subtitle">Hesap bilgileriniz, şifre ayarları ve API / MCP erişim anahtarı yönetimi</p>
   </div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-5">
-    <div class="card h-100">
+    <div class="card mb-4">
       <div class="card-header d-flex align-items-center gap-2">
         <i class="bi bi-person-badge"></i>
         <span>Hesap Bilgileri</span>
@@ -33,32 +34,57 @@
             </div>
           </div>
         </div>
-        <dl class="row mb-0">
-          <dt class="col-sm-4 text-muted fw-medium">Ad Soyad</dt>
-          <dd class="col-sm-8 fw-semibold">@Model.FullName</dd>
-          <dt class="col-sm-4 text-muted fw-medium">E-posta</dt>
-          <dd class="col-sm-8">@Model.Email</dd>
-          <dt class="col-sm-4 text-muted fw-medium">Erişim Anahtarı</dt>
-          <dd class="col-sm-8">
-            @if (Model.ApiTokenHash != null)
-            {
-              <span class="badge bg-success-subtle text-success border border-success-subtle">Aktif anahtar tanımlı</span>
-            }
-            else
-            {
-              <span class="badge bg-secondary-subtle text-secondary border">Henüz oluşturulmadı</span>
-            }
-          </dd>
-        </dl>
+
+        <form asp-action="UpdateProfile" method="post" class="mb-4">
+          <div class="mb-3">
+            <label class="form-label" for="FullName">Ad Soyad</label>
+            <input id="FullName" name="FullName" class="form-control" value="@Model.FullName" maxlength="100" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">E-posta</label>
+            <input class="form-control bg-light" value="@Model.Email" readonly />
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-check2 me-1"></i>Bilgileri Güncelle
+          </button>
+        </form>
+
+        <hr class="my-4" />
+
+        <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock me-1"></i>Şifre Değiştir</h6>
+        <form asp-action="ChangePassword" method="post">
+          <div class="mb-2">
+            <label class="form-label small" for="CurrentPassword">Mevcut Şifre</label>
+            <input id="CurrentPassword" name="CurrentPassword" type="password" class="form-control form-control-sm" required />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small" for="NewPassword">Yeni Şifre</label>
+            <input id="NewPassword" name="NewPassword" type="password" class="form-control form-control-sm" minlength="3" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small" for="ConfirmPassword">Yeni Şifre (Tekrar)</label>
+            <input id="ConfirmPassword" name="ConfirmPassword" type="password" class="form-control form-control-sm" minlength="3" required />
+          </div>
+          <button type="submit" class="btn btn-outline-primary btn-sm px-3">
+            <i class="bi bi-key me-1"></i>Şifreyi Güncelle
+          </button>
+        </form>
       </div>
     </div>
   </div>
 
   <div class="col-lg-7">
-    <div class="card h-100">
-      <div class="card-header d-flex align-items-center gap-2">
-        <i class="bi bi-key"></i>
-        <span>MCP / API Erişim Anahtarı</span>
+    <div class="card mb-4">
+      <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-key me-2"></i>MCP / API Erişim Anahtarı</span>
+        @if (Model.ApiTokenHash != null)
+        {
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Aktif anahtar tanımlı</span>
+        }
+        else
+        {
+          <span class="badge bg-secondary-subtle text-secondary border">Tanımlı değil</span>
+        }
       </div>
       <div class="card-body p-4">
         <p class="text-muted small mb-3">
@@ -80,13 +106,61 @@
           </div>
         }
 
-        <form asp-action="GenerateToken" method="post">
-          <button class="btn btn-outline-primary">
-            <i class="bi bi-arrow-repeat me-1"></i>@(Model.ApiTokenHash == null ? "Anahtar Oluştur" : "Yeni Anahtar Üret")
-          </button>
-        </form>
+        <div class="d-flex flex-wrap gap-2">
+          <form asp-action="GenerateToken" method="post">
+            <button type="submit" class="btn btn-outline-primary">
+              <i class="bi bi-arrow-repeat me-1"></i>@(Model.ApiTokenHash == null ? "Anahtar Oluştur" : "Yeni Anahtar Üret")
+            </button>
+          </form>
+          @if (Model.ApiTokenHash != null)
+          {
+            <form asp-action="RevokeToken" method="post" onsubmit="return confirm('API anahtarınız iptal edilsin mi?')">
+              <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-x-circle me-1"></i>Anahtarı İptal Et
+              </button>
+            </form>
+          }
+        </div>
       </div>
     </div>
+
+    @if (vet != null)
+    {
+      <div class="card table-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-calendar-week me-2"></i>Haftalık Çalışma Saatlerim</span>
+          <span class="small text-muted fw-normal">@vet.Clinic?.Name</span>
+        </div>
+        @if (vet.Availabilities.Any())
+        {
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Gün</th>
+                  <th>Başlangıç</th>
+                  <th>Bitiş</th>
+                </tr>
+              </thead>
+              <tbody>
+              @foreach (var a in vet.Availabilities.OrderBy(x => ((int)x.DayOfWeek + 6) % 7).ThenBy(x => x.StartTime))
+              {
+                <tr>
+                  <td class="fw-semibold">@Tr.Days[(int)a.DayOfWeek]</td>
+                  <td>@a.StartTime.ToString("HH:mm")</td>
+                  <td>@a.EndTime.ToString("HH:mm")</td>
+                </tr>
+              }
+              </tbody>
+            </table>
+          </div>
+        }
+        else
+        {
+          <div class="p-4 text-muted small">Henüz çalışma saati tanımlanmamış. Yönetici ile iletişime geçin.</div>
+        }
+      </div>
+    }
   </div>
 </div>
 

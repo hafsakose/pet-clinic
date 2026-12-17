@@ -216,7 +216,17 @@ public class AppointmentsController(IAppointmentService appts, IPetService pets,
     }
 
     [Authorize(Roles = "Admin,Veteriner")]
-    public async Task<IActionResult> Complete(int id) => await appts.GetAsync(id, User.ToContext()) is { } a ? View(a) : NotFound();
+    public async Task<IActionResult> Complete(int id)
+    {
+        var a = await appts.GetAsync(id, User.ToContext());
+        if (a == null) return NotFound();
+        if (a.Status != "Onaylandi")
+        {
+            TempData["Error"] = "Yalnızca onaylanmış randevular tamamlanabilir.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        return View(a);
+    }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = "Admin,Veteriner")]
     public async Task<IActionResult> Complete(int id, string note)

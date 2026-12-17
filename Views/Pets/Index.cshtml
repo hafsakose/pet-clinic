@@ -27,9 +27,16 @@
 }
 else
 {
+  <div class="mb-3" style="max-width: 360px;">
+    <div class="input-group">
+      <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+      <input type="search" id="petSearch" class="form-control border-start-0" placeholder="Ad, tür, ırk veya sahip ara..." />
+    </div>
+  </div>
+
   <div class="card table-card">
     <div class="table-responsive">
-      <table class="table table-hover align-middle">
+      <table class="table table-hover align-middle" id="petsTable">
         <thead>
           <tr>
             <th style="width:64px"></th>
@@ -86,4 +93,15 @@ else
       </table>
     </div>
   </div>
+
+  @section Scripts {
+  <script>
+    $('#petSearch').on('input', function () {
+      var q = $(this).val().toLowerCase().trim();
+      $('#petsTable tbody tr').each(function () {
+        $(this).toggle($(this).text().toLowerCase().indexOf(q) !== -1);
+      });
+    });
+  </script>
+  }
 }

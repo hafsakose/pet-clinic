@@ -72,6 +72,45 @@
   </div>
 </section>
 
+@if (User.Identity?.IsAuthenticated == true)
+{
+  <section class="row g-3 mb-4">
+    <div class="col-md-4">
+      <a asp-controller="Pets" asp-action="Index" class="text-decoration-none">
+        <div class="kpi-card card-hover d-flex justify-content-between align-items-center">
+          <div>
+            <div class="kpi-label">@(User.IsInRole("Uye") ? "Evcil Hayvanlarım" : "Kayıtlı Hayvan")</div>
+            <div class="kpi-value">@(ViewBag.PetCount ?? 0)</div>
+          </div>
+          <span class="auth-icon m-0"><i class="bi bi-heart-pulse"></i></span>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a asp-controller="Appointments" asp-action="Index" class="text-decoration-none">
+        <div class="kpi-card card-hover d-flex justify-content-between align-items-center">
+          <div>
+            <div class="kpi-label">Yaklaşan Randevu</div>
+            <div class="kpi-value">@(ViewBag.UpcomingCount ?? 0)</div>
+          </div>
+          <span class="auth-icon m-0"><i class="bi bi-calendar-check"></i></span>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a asp-controller="Appointments" asp-action="Index" class="text-decoration-none">
+        <div class="kpi-card card-hover d-flex justify-content-between align-items-center">
+          <div>
+            <div class="kpi-label">Onay Bekleyen</div>
+            <div class="kpi-value">@(ViewBag.PendingCount ?? 0)</div>
+          </div>
+          <span class="auth-icon m-0"><i class="bi bi-hourglass-split"></i></span>
+        </div>
+      </a>
+    </div>
+  </section>
+}
+
 @if (!Model.Any())
 {
   <div class="card p-5 text-center text-muted">

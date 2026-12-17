@@ -54,3 +54,19 @@ public class EditAppointmentVm
     [Range(1, int.MaxValue, ErrorMessage = "Hekim seçiniz.")] [Display(Name = "Hekim")] public int VeterinarianId { get; set; }
     [Required(ErrorMessage = "Tarih/saat zorunludur.")] [Display(Name = "Tarih ve Saat")] public DateTime? StartTime { get; set; }
 }
+
+public class ProfileUpdateVm
+{
+    [Required(ErrorMessage = "Ad soyad zorunludur."), StringLength(100)]
+    [Display(Name = "Ad Soyad")] public string FullName { get; set; } = "";
+}
+
+public class ChangePasswordVm
+{
+    [Required(ErrorMessage = "Mevcut şifre zorunludur."), DataType(DataType.Password)]
+    [Display(Name = "Mevcut Şifre")] public string CurrentPassword { get; set; } = "";
+    [Required(ErrorMessage = "Yeni şifre zorunludur."), DataType(DataType.Password), MinLength(3, ErrorMessage = "Şifre en az 3 karakter olmalıdır.")]
+    [Display(Name = "Yeni Şifre")] public string NewPassword { get; set; } = "";
+    [DataType(DataType.Password), Compare(nameof(NewPassword), ErrorMessage = "Şifreler eşleşmiyor.")]
+    [Display(Name = "Yeni Şifre (Tekrar)")] public string ConfirmPassword { get; set; } = "";
+}

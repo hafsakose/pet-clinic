@@ -42,7 +42,8 @@ public class ClinicService
 public class Specialty
 {
     public int Id { get; set; }
-    [Required, StringLength(80)] public string Name { get; set; } = "";
+    [Required(ErrorMessage = "Uzmanlık adı zorunludur."), StringLength(80)]
+    [Display(Name = "Uzmanlık Alanı")] public string Name { get; set; } = "";
     public List<Veterinarian> Veterinarians { get; set; } = new();
 }
 
