@@ -6,7 +6,7 @@
 <div class="page-header">
   <div>
     <h2 class="page-title d-flex align-items-center gap-2">
-      <span class="bean-mark" style="width:32px;height:20px;" aria-hidden="true"></span>
+      <span class="pixel-mark" style="width:32px;height:32px;font-size:0.85rem;" aria-hidden="true">P</span>
       <span>Pati AI Asistan</span>
       <span class="badge badge-soft @(st.Connected ? "bg-status-approved" : "bg-status-pending")" id="ollamaBadge">
         @(st.Connected ? $"Ollama Bağlı ({st.Models.Count} model)" : "Ollama Bağlı Değil")
@@ -42,7 +42,7 @@
     <div class="small mb-2">
       Asistanın yanıt verebilmesi için bilgisayarınızda Ollama'nın çalışıyor ve en az bir modelin indirilmiş olması gerekir (<code>@st.BaseUrl</code>):
     </div>
-    <pre class="bg-white p-2 rounded-3 border small mb-0"><code>brew install ollama
+    <pre class="p-2 border small mb-0" style="background: var(--pixel-bg-deep); color: var(--pixel-text);"><code>brew install ollama
 ollama serve
 ollama pull @st.DefaultModel</code></pre>
   </div>

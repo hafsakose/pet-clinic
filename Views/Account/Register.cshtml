@@ -6,7 +6,7 @@
 
 <div class="card auth-card p-4 p-md-5">
   <div class="text-center mb-4">
-    <div class="mb-3"><span class="bean-mark" style="width:54px;height:34px;" aria-hidden="true"></span></div>
+    <div class="mb-3"><span class="pixel-mark" style="width:46px;height:46px;font-size:1.2rem;" aria-hidden="true">P</span></div>
     <h2 class="h4 fw-bold mb-1">Yeni Üyelik Oluştur</h2>
     <p class="text-muted small mb-0">Evcil dostlarınızı ekleyin ve online veteriner randevusu alın.</p>
   </div>
@@ -19,7 +19,7 @@
     <div class="mb-3">
       <label asp-for="FullName" class="form-label"></label>
       <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person"></i></span>
+        <span class="input-group-text border-end-0 text-muted"><i class="bi bi-person"></i></span>
         <input asp-for="FullName" class="form-control border-start-0" placeholder="Adınız Soyadınız" autocomplete="name" />
       </div>
       <span asp-validation-for="FullName" class="text-danger small"></span>
@@ -27,7 +27,7 @@
     <div class="mb-3">
       <label asp-for="Email" class="form-label"></label>
       <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+        <span class="input-group-text border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
         <input asp-for="Email" class="form-control border-start-0" placeholder="ornek@eposta.com" autocomplete="email" />
       </div>
       <span asp-validation-for="Email" class="text-danger small"></span>
@@ -35,7 +35,7 @@
     <div class="mb-3">
       <label asp-for="Password" class="form-label"></label>
       <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+        <span class="input-group-text border-end-0 text-muted"><i class="bi bi-lock"></i></span>
         <input asp-for="Password" class="form-control border-start-0 border-end-0" placeholder="En az 3 karakter" autocomplete="new-password" />
         <button type="button" class="btn btn-outline-secondary border-start-0 toggle-pwd" data-target="Password" aria-label="Şifreyi göster veya gizle">
           <i class="bi bi-eye"></i>
@@ -46,7 +46,7 @@
     <div class="mb-4">
       <label asp-for="ConfirmPassword" class="form-label"></label>
       <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock-fill"></i></span>
+        <span class="input-group-text border-end-0 text-muted"><i class="bi bi-lock-fill"></i></span>
         <input asp-for="ConfirmPassword" class="form-control border-start-0 border-end-0" placeholder="Şifrenizi tekrar girin" autocomplete="new-password" />
         <button type="button" class="btn btn-outline-secondary border-start-0 toggle-pwd" data-target="ConfirmPassword" aria-label="Şifreyi göster veya gizle">
           <i class="bi bi-eye"></i>

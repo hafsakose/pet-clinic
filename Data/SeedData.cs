@@ -9,7 +9,6 @@ public static class SeedData
     public static async Task InitializeAsync(IServiceProvider sp, IConfiguration cfg)
     {
         var db = sp.GetRequiredService<AppDbContext>();
-        // Migration eklenmişse Migrate, yoksa şemayı doğrudan oluştur.
         if (db.Database.GetMigrations().Any()) await db.Database.MigrateAsync();
         else await db.Database.EnsureCreatedAsync();
 
@@ -21,8 +20,7 @@ public static class SeedData
         var adminEmail = cfg["Seed:AdminEmail"]!;
         var adminPwd = cfg["Seed:AdminPassword"]!;
 
-        var oldAdmin = await users.FindByEmailAsync("admin@vetklinik.com")
-                       ?? await users.FindByEmailAsync("ogrencinumarasi@sakarya.edu.tr");
+        var oldAdmin = await users.FindByEmailAsync("admin@vetklinik.com");
         if (oldAdmin != null && !string.Equals(oldAdmin.Email, adminEmail, StringComparison.OrdinalIgnoreCase)
             && await users.FindByEmailAsync(adminEmail) == null)
         {
@@ -38,47 +36,139 @@ public static class SeedData
             await users.ResetPasswordAsync(adminUser, token, adminPwd);
         }
 
-        if (await db.Clinics.AnyAsync())
+        // Uzmanlık alanları
+        var specNames = new[] { "Küçük Hayvan", "Egzotik Hayvan", "Cerrahi", "Dermatoloji", "Radyoloji" };
+        foreach (var sn in specNames)
+            if (!await db.Specialties.AnyAsync(s => s.Name == sn))
+                db.Specialties.Add(new Specialty { Name = sn });
+        await db.SaveChangesAsync();
+        var specs = await db.Specialties.ToListAsync();
+
+        // Klinikler (en az 3 klinik)
+        var clinicDefs = new (string Name, string Address, TimeOnly Open, TimeOnly Close)[]
         {
-            await SeedSampleAppointmentsAsync(db);
-            return;
+            ("Pati Veteriner Kliniği", "Beşiktaş / İstanbul", new(9, 0), new(18, 0)),
+            ("Pixel Pati Hayvan Hastanesi", "Kadıköy / İstanbul", new(8, 30), new(20, 0)),
+            ("Mavi Pati Vet Merkezi", "Çankaya / Ankara", new(9, 0), new(19, 0))
+        };
+
+        var clinics = new List<Clinic>();
+        foreach (var (name, addr, open, close) in clinicDefs)
+        {
+            var c = await db.Clinics.FirstOrDefaultAsync(x => x.Name == name);
+            if (c == null)
+            {
+                c = new Clinic { Name = name, Address = addr, OpenTime = open, CloseTime = close };
+                db.Clinics.Add(c);
+                await db.SaveChangesAsync();
+            }
+            clinics.Add(c);
         }
 
-        var clinic = new Clinic { Name = "Pati Veteriner Kliniği", Address = "Beşiktaş / İstanbul", OpenTime = new(9, 0), CloseTime = new(18, 0) };
-        db.Clinics.Add(clinic);
-        var services = new[]
+        // Tedavi / Hizmetler (düşürülmüş fiyatlar + MR ve Röntgen)
+        var serviceTemplates = new (string Name, int Duration, decimal Price)[]
         {
-            new ClinicService { Clinic = clinic, Name = "Muayene", DurationMinutes = 30, Price = 500 },
-            new ClinicService { Clinic = clinic, Name = "Aşı", DurationMinutes = 15, Price = 350 },
-            new ClinicService { Clinic = clinic, Name = "Kısırlaştırma", DurationMinutes = 90, Price = 3500 },
-            new ClinicService { Clinic = clinic, Name = "Diş Temizliği", DurationMinutes = 60, Price = 1800 },
-            new ClinicService { Clinic = clinic, Name = "Tıraş ve Bakım", DurationMinutes = 45, Price = 700 },
+            ("Muayene", 30, 250),
+            ("Aşı", 15, 180),
+            ("Kısırlaştırma", 90, 1650),
+            ("Diş Temizliği", 60, 850),
+            ("Tıraş ve Bakım", 45, 320),
+            ("Röntgen", 20, 450),
+            ("MR", 45, 1200)
         };
-        db.ClinicServices.AddRange(services);
-        var specs = new[] { "Küçük Hayvan", "Egzotik Hayvan", "Cerrahi", "Dermatoloji" }.Select(n => new Specialty { Name = n }).ToList();
-        db.Specialties.AddRange(specs);
+
+        foreach (var c in clinics)
+        {
+            var existingSvcs = await db.ClinicServices.Where(s => s.ClinicId == c.Id).ToListAsync();
+            foreach (var (sname, dur, price) in serviceTemplates)
+            {
+                var sv = existingSvcs.FirstOrDefault(s => s.Name == sname);
+                if (sv == null)
+                    db.ClinicServices.Add(new ClinicService { ClinicId = c.Id, Name = sname, DurationMinutes = dur, Price = price });
+                else
+                {
+                    sv.DurationMinutes = dur;
+                    sv.Price = price;
+                }
+            }
+        }
         await db.SaveChangesAsync();
 
-        var vetUser = await EnsureUser(users, "vet@vetklinik.com", "Dr. Zeynep Arslan", "vet", "Veteriner");
-        var vet = new Veterinarian { Clinic = clinic, UserId = vetUser.Id, FullName = "Dr. Zeynep Arslan", Services = services.ToList(), Specialties = specs.Take(3).ToList() };
-        var vet2User = await EnsureUser(users, "vet2@vetklinik.com", "Dr. Kerem Yıldız", "vet", "Veteriner");
-        var vet2 = new Veterinarian { Clinic = clinic, UserId = vet2User.Id, FullName = "Dr. Kerem Yıldız", Services = services.Take(2).Append(services[4]).ToList(), Specialties = specs.Skip(1).ToList() };
-        foreach (var v in new[] { vet, vet2 })
-            for (var d = DayOfWeek.Monday; d <= DayOfWeek.Friday; d++)
+        // 7 Veteriner Hekim (mevcut 2 + yeni 5 doktor)
+        var vetDefs = new (string Email, string FullName, int ClinicIndex, string[] SpecNames)[]
+        {
+            ("vet@vetklinik.com",  "Dr. Zeynep Arslan", 0, ["Küçük Hayvan", "Egzotik Hayvan", "Cerrahi"]),
+            ("vet2@vetklinik.com", "Dr. Kerem Yıldız",  0, ["Egzotik Hayvan", "Cerrahi", "Dermatoloji"]),
+            ("vet3@vetklinik.com", "Dr. Elif Şahin",    1, ["Küçük Hayvan", "Dermatoloji"]),
+            ("vet4@vetklinik.com", "Dr. Burak Çelik",   1, ["Cerrahi", "Radyoloji"]),
+            ("vet5@vetklinik.com", "Dr. Selin Aydın",   2, ["Küçük Hayvan", "Radyoloji"]),
+            ("vet6@vetklinik.com", "Dr. Emre Koç",      2, ["Egzotik Hayvan", "Cerrahi"]),
+            ("vet7@vetklinik.com", "Dr. Deniz Öztürk",  0, ["Radyoloji", "Küçük Hayvan"])
+        };
+
+        Veterinarian? firstVet = null;
+        Veterinarian? secondVet = null;
+
+        foreach (var (email, fullName, clinicIdx, vetSpecNames) in vetDefs)
+        {
+            var user = await EnsureUser(users, email, fullName, "vet", "Veteriner");
+            var clinic = clinics[clinicIdx];
+            var clinicSvcs = await db.ClinicServices.Where(s => s.ClinicId == clinic.Id).ToListAsync();
+            var vetSpecs = specs.Where(s => vetSpecNames.Contains(s.Name)).ToList();
+
+            var vet = await db.Veterinarians
+                .Include(v => v.Services)
+                .Include(v => v.Specialties)
+                .Include(v => v.Availabilities)
+                .FirstOrDefaultAsync(v => v.UserId == user.Id);
+
+            if (vet == null)
             {
-                v.Availabilities.Add(new VetAvailability { DayOfWeek = d, StartTime = new(9, 0), EndTime = new(12, 0) });
-                v.Availabilities.Add(new VetAvailability { DayOfWeek = d, StartTime = new(13, 0), EndTime = new(17, 0) });
+                vet = new Veterinarian
+                {
+                    ClinicId = clinic.Id,
+                    UserId = user.Id,
+                    FullName = fullName,
+                    Services = clinicSvcs,
+                    Specialties = vetSpecs
+                };
+                for (var d = DayOfWeek.Monday; d <= DayOfWeek.Friday; d++)
+                {
+                    vet.Availabilities.Add(new VetAvailability { DayOfWeek = d, StartTime = new(9, 0), EndTime = new(12, 0) });
+                    vet.Availabilities.Add(new VetAvailability { DayOfWeek = d, StartTime = new(13, 0), EndTime = new(17, 0) });
+                }
+                db.Veterinarians.Add(vet);
+                await db.SaveChangesAsync();
             }
-        db.Veterinarians.AddRange(vet, vet2);
+            else
+            {
+                // Mevcut hekimlere MR ve Röntgen dahil klinik hizmetlerini ekle
+                foreach (var cs in clinicSvcs)
+                    if (vet.Services.All(s => s.Id != cs.Id))
+                        vet.Services.Add(cs);
+                foreach (var spItem in vetSpecs)
+                    if (vet.Specialties.All(s => s.Id != spItem.Id))
+                        vet.Specialties.Add(spItem);
+                await db.SaveChangesAsync();
+            }
+
+            firstVet ??= vet;
+            if (vet != firstVet && secondVet == null) secondVet = vet;
+        }
 
         var member = await EnsureUser(users, "uye@vetklinik.com", "Deneme Üye", "uye", "Uye");
-        var pet = new Pet { OwnerId = member.Id, Name = "Pamuk", Species = "Kedi", Breed = "Van Kedisi", BirthDate = DateTime.Today.AddYears(-3), Weight = 4.2m };
-        pet.Vaccinations.Add(new Vaccination { VaccineName = "Karma Aşı", DateGiven = DateTime.Today.AddMonths(-11), NextDoseDate = DateTime.Today.AddDays(20) });
-        pet.Vaccinations.Add(new Vaccination { VaccineName = "Kuduz", DateGiven = DateTime.Today.AddMonths(-6), NextDoseDate = DateTime.Today.AddMonths(6) });
-        db.Pets.Add(pet);
-        await db.SaveChangesAsync();
+        if (!await db.Pets.AnyAsync(p => p.OwnerId == member.Id))
+        {
+            var pet = new Pet { OwnerId = member.Id, Name = "Pamuk", Species = "Kedi", Breed = "Van Kedisi", BirthDate = DateTime.Today.AddYears(-3), Weight = 4.2m };
+            pet.Vaccinations.Add(new Vaccination { VaccineName = "Karma Aşı", DateGiven = DateTime.Today.AddMonths(-11), NextDoseDate = DateTime.Today.AddDays(20) });
+            pet.Vaccinations.Add(new Vaccination { VaccineName = "Kuduz", DateGiven = DateTime.Today.AddMonths(-6), NextDoseDate = DateTime.Today.AddMonths(6) });
+            db.Pets.Add(pet);
+            await db.SaveChangesAsync();
+        }
 
-        await SeedSampleAppointmentsAsync(db, pet, services, vet, vet2);
+        var primarySvcs = await db.ClinicServices.Where(s => s.ClinicId == clinics[0].Id).ToArrayAsync();
+        var primaryPet = await db.Pets.OrderBy(p => p.Id).FirstOrDefaultAsync();
+        await SeedSampleAppointmentsAsync(db, primaryPet, primarySvcs, firstVet, secondVet);
     }
 
     public static async Task SeedSampleAppointmentsAsync(AppDbContext db, Pet? pet = null, ClinicService[]? services = null, Veterinarian? vet = null, Veterinarian? vet2 = null)
@@ -106,7 +196,7 @@ public static class SeedData
 
         var muayene = services.FirstOrDefault(s => s.Name == "Muayene") ?? services[0];
         var asi = services.FirstOrDefault(s => s.Name == "Aşı") ?? services[0];
-        var bakim = services.FirstOrDefault(s => s.Name.Contains("Bakım")) ?? services[0];
+        var rontgen = services.FirstOrDefault(s => s.Name == "Röntgen") ?? services[0];
 
         db.Appointments.AddRange(
             new Appointment
@@ -135,12 +225,12 @@ public static class SeedData
             new Appointment
             {
                 PetId = pet.Id,
-                ServiceId = bakim.Id,
+                ServiceId = rontgen.Id,
                 VeterinarianId = vet.Id,
                 StartTime = nextDay2.AddHours(14).AddMinutes(30),
-                EndTime = nextDay2.AddHours(14).AddMinutes(30 + bakim.DurationMinutes),
-                DurationMinutes = bakim.DurationMinutes,
-                Price = bakim.Price,
+                EndTime = nextDay2.AddHours(14).AddMinutes(30 + rontgen.DurationMinutes),
+                DurationMinutes = rontgen.DurationMinutes,
+                Price = rontgen.Price,
                 Status = AppointmentStatus.Bekliyor
             }
         );

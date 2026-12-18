@@ -10,7 +10,7 @@
 
 <div class="card auth-card p-4 p-md-5">
   <div class="text-center mb-4">
-    <div class="mb-3"><span class="bean-mark" style="width:54px;height:34px;" aria-hidden="true"></span></div>
+    <div class="mb-3"><span class="pixel-mark" style="width:46px;height:46px;font-size:1.2rem;" aria-hidden="true">P</span></div>
     <h2 class="h4 fw-bold mb-1">
       @(isAdminMode ? "Yönetici (Admin) Girişi" : isVetMode ? "Doktor (Veteriner) Girişi" : "Hoş Geldiniz")
     </h2>
@@ -33,7 +33,7 @@
     <div class="mb-3">
       <label asp-for="Email" class="form-label"></label>
       <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+        <span class="input-group-text border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
         <input asp-for="Email" class="form-control border-start-0" placeholder="ornek@vetklinik.com" autocomplete="username" />
       </div>
       <span asp-validation-for="Email" class="text-danger small"></span>
@@ -42,7 +42,7 @@
     <div class="mb-3">
       <label asp-for="Password" class="form-label"></label>
       <div class="input-group">
-        <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+        <span class="input-group-text border-end-0 text-muted"><i class="bi bi-lock"></i></span>
         <input asp-for="Password" class="form-control border-start-0 border-end-0" placeholder="••••••" value="@presetPwd" autocomplete="current-password" />
         <button type="button" class="btn btn-outline-secondary border-start-0" id="togglePwdBtn" aria-label="Şifreyi göster veya gizle">
           <i class="bi bi-eye" id="togglePwdIcon"></i>
@@ -80,7 +80,7 @@
           <i class="bi bi-shield-check me-1"></i>Admin
         </button>
       </div>
-      <div class="p-2 rounded-3 border bg-light small mono text-muted" style="font-size:0.73rem;">
+      <div class="p-2 border small text-muted" style="background: var(--pixel-bg-deep); font-size:0.82rem;">
         <div><strong>Admin:</strong> b241210004@sakarya.edu.tr / sau</div>
         <div><strong>Doktor:</strong> vet@vetklinik.com / vet</div>
         <div><strong>Üye:</strong> uye@vetklinik.com / uye</div>
