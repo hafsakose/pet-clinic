@@ -3,25 +3,25 @@
 <div class="page-header">
   <div>
     <h2 class="page-title">Hizmet Bazlı Randevu ve Ciro Raporu</h2>
-    <p class="page-subtitle">Onaylanan ve tamamlanan randevuların canlı özeti (<code>GET /api/reports/services</code>)</p>
+    <p class="page-subtitle">Onaylanan ve tamamlanan randevuların canlı analizi (<code class="mono">GET /api/reports/services</code>)</p>
   </div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-4">
-    <div class="kpi-card">
+    <div class="kpi-card h-100 d-flex flex-column justify-content-center">
       <div class="kpi-label">Toplam Randevu</div>
-      <div class="kpi-value" id="kpiCount">0</div>
+      <div class="kpi-value mono" id="kpiCount">0</div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="kpi-card">
+    <div class="kpi-card h-100 d-flex flex-column justify-content-center">
       <div class="kpi-label">Toplam Ciro</div>
-      <div class="kpi-value" id="kpiRevenue">0.00 ₺</div>
+      <div class="kpi-value mono" id="kpiRevenue">0.00 ₺</div>
     </div>
   </div>
   <div class="col-md-4">
-    <div class="kpi-card">
+    <div class="kpi-card h-100 d-flex flex-column justify-content-center">
       <div class="kpi-label">En Çok Tercih Edilen Hizmet</div>
       <div class="kpi-value fs-4" id="kpiTop">-</div>
     </div>
@@ -46,19 +46,32 @@
   <div id="err" class="text-danger small mt-2"></div>
 </div>
 
-<div class="card table-card">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle">
-      <thead>
-        <tr>
-          <th>Hizmet</th>
-          <th>Randevu Sayısı</th>
-          <th class="text-end">Ciro (₺)</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-      <tfoot id="foot"></tfoot>
-    </table>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card table-card h-100">
+      <div class="card-header"><i class="bi bi-table me-2"></i>Hizmet Tablosu</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Hizmet</th>
+              <th>Randevu Sayısı</th>
+              <th class="text-end">Ciro (₺)</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+          <tfoot id="foot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart-steps me-2"></i>Ciro Dağılımı</div>
+      <div class="card-body p-4" id="bars">
+        <div class="text-muted small">Yükleniyor...</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -71,18 +84,26 @@
     $('#err').text('');
     $.getJSON('/api/reports/services', { from: $('#from').val() || null, to: $('#to').val() || null })
       .done(function (data) {
-        var total = 0, cnt = 0, html = '', topName = '-', topCnt = 0;
+        var total = 0, cnt = 0, html = '', barsHtml = '', topName = '-', topCnt = 0;
         data.forEach(function (r) {
           total += r.revenue;
           cnt += r.appointmentCount;
           if (r.appointmentCount > topCnt) { topCnt = r.appointmentCount; topName = r.serviceName; }
-          html += '<tr><td class="fw-semibold">' + $('<div>').text(r.serviceName).html() + '</td><td>' + r.appointmentCount + '</td><td class="text-end fw-semibold">' + formatMoney(r.revenue) + '</td></tr>';
+          html += '<tr><td class="fw-semibold">' + $('<div>').text(r.serviceName).html() + '</td><td class="mono">' + r.appointmentCount + '</td><td class="text-end fw-semibold mono">' + formatMoney(r.revenue) + '</td></tr>';
+        });
+        data.forEach(function (r) {
+          var pct = total > 0 ? Math.round((r.revenue / total) * 100) : 0;
+          barsHtml += '<div class="mb-3">' +
+            '<div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">' + $('<div>').text(r.serviceName).html() + '</span><span class="mono text-muted">' + pct + '%</span></div>' +
+            '<div class="chrome-bar-track"><div class="chrome-bar-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>';
         });
         $('#kpiCount').text(cnt);
         $('#kpiRevenue').text(formatMoney(total));
         $('#kpiTop').text(topName);
         $('#rows').html(html || '<tr><td colspan="3" class="text-muted text-center py-4">Seçilen aralıkta kayıt bulunamadı.</td></tr>');
-        $('#foot').html(data.length ? '<tr class="fw-bold table-light"><td>Toplam</td><td>' + cnt + '</td><td class="text-end">' + formatMoney(total) + '</td></tr>' : '');
+        $('#foot').html(data.length ? '<tr class="fw-bold table-light"><td>Toplam</td><td class="mono">' + cnt + '</td><td class="text-end mono">' + formatMoney(total) + '</td></tr>' : '');
+        $('#bars').html(barsHtml || '<div class="text-muted small">Seçilen aralıkta veri yok.</div>');
       })
       .fail(function (x) { $('#err').text((x.responseJSON && x.responseJSON.error) || 'Rapor alınamadı.'); });
   }

@@ -6,22 +6,24 @@
   var totalVets = Model.Sum(c => c.Veterinarians.Count);
 }
 
-<section class="hero-bordo p-4 p-lg-5 mb-4">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-8">
+<section class="hero-bean p-4 p-lg-5 mb-4">
+  <div class="row align-items-center g-4 position-relative">
+    <div class="col-lg-7">
       <div class="hero-pill mb-3">
-        <i class="bi bi-heart-pulse-fill"></i>
-        <span>7/24 Dijital Randevu ve Hasta Takip</span>
+        <span class="bean-mark" style="width:18px;height:11px;" aria-hidden="true"></span>
+        <span>Cloud-Grade Veterinary Care</span>
       </div>
-      <h1 class="display-6 fw-bold mb-3">Evcil Dostunuz İçin Güvenilir Veteriner Bakımı</h1>
-      <p class="lead opacity-90 mb-4" style="max-width: 620px;">
-        Uzman hekim kadromuzdan dakikalar içinde randevu alın, aşı takvimini ve tüm muayene geçmişini tek yerden takip edin.
+      <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.04em;">
+        Kusursuz Klinik Deneyimi, Net Randevu Takibi.
+      </h1>
+      <p class="lead mb-4" style="color: #C7CFD9; max-width: 580px;">
+        Uzman veteriner hekim kadromuzdan çakışmasız online randevu alın; aşı takvimi, muayene notları ve yapay zekâ asistanını tek merkezden yönetin.
       </p>
       <div class="d-flex flex-wrap gap-2">
         @if (User.Identity?.IsAuthenticated != true)
         {
-          <a class="btn btn-light text-dark fw-semibold px-4 py-2" asp-controller="Account" asp-action="Register">
-            <i class="bi bi-person-plus me-1"></i>Hemen Üye Ol
+          <a class="btn btn-chrome px-4 py-2" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus me-1"></i>Üye Ol
           </a>
           <a class="btn btn-outline-light px-4 py-2" asp-controller="Account" asp-action="Login">
             <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
@@ -29,17 +31,20 @@
         }
         else if (User.IsInRole("Uye"))
         {
-          <a class="btn btn-light text-dark fw-semibold px-4 py-2" asp-controller="Appointments" asp-action="Create">
+          <a class="btn btn-chrome px-4 py-2" asp-controller="Appointments" asp-action="Create">
             <i class="bi bi-calendar-plus me-1"></i>Randevu Al
           </a>
           <a class="btn btn-outline-light px-4 py-2" asp-controller="Pets" asp-action="Index">
             <i class="bi bi-heart me-1"></i>Evcil Hayvanlarım
           </a>
+          <a class="btn btn-outline-light px-4 py-2" asp-controller="Assistant" asp-action="Index">
+            <i class="bi bi-stars me-1"></i>AI Asistan
+          </a>
         }
         else
         {
-          <a class="btn btn-light text-dark fw-semibold px-4 py-2" asp-controller="Appointments" asp-action="Index">
-            <i class="bi bi-calendar-check me-1"></i>Randevuları Yönet
+          <a class="btn btn-chrome px-4 py-2" asp-controller="Appointments" asp-action="Index" asp-route-status="Bekliyor">
+            <i class="bi bi-check2-square me-1"></i>Randevuları Yönet
           </a>
           <a class="btn btn-outline-light px-4 py-2" asp-controller="Pets" asp-action="Index">
             <i class="bi bi-heart-pulse me-1"></i>Hastalar
@@ -47,24 +52,29 @@
         }
       </div>
     </div>
-    <div class="col-lg-4">
-      <div class="row g-2 text-center">
-        <div class="col-4 col-lg-12">
-          <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);">
-            <div class="fs-4 fw-bold">@totalClinics</div>
-            <div class="small opacity-75">Aktif Klinik</div>
+
+    <div class="col-lg-5">
+      <div class="bean-stage">
+        <div class="bean-sculpture" aria-hidden="true"></div>
+        <div class="bean-reflection" aria-hidden="true"></div>
+      </div>
+      <div class="row g-2 mt-2">
+        <div class="col-4">
+          <div class="hero-stat-pill">
+            <div class="fs-4 fw-bold mono">@totalClinics</div>
+            <div class="small" style="color: #AEB7C2;">Klinik</div>
           </div>
         </div>
-        <div class="col-4 col-lg-6">
-          <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);">
-            <div class="fs-4 fw-bold">@totalVets</div>
-            <div class="small opacity-75">Uzman Hekim</div>
+        <div class="col-4">
+          <div class="hero-stat-pill">
+            <div class="fs-4 fw-bold mono">@totalVets</div>
+            <div class="small" style="color: #AEB7C2;">Hekim</div>
           </div>
         </div>
-        <div class="col-4 col-lg-6">
-          <div class="p-3 rounded-4" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);">
-            <div class="fs-4 fw-bold">@totalServices</div>
-            <div class="small opacity-75">Hizmet Türü</div>
+        <div class="col-4">
+          <div class="hero-stat-pill">
+            <div class="fs-4 fw-bold mono">@totalServices</div>
+            <div class="small" style="color: #AEB7C2;">Hizmet</div>
           </div>
         </div>
       </div>
@@ -80,7 +90,7 @@
         <div class="kpi-card card-hover d-flex justify-content-between align-items-center">
           <div>
             <div class="kpi-label">@(User.IsInRole("Uye") ? "Evcil Hayvanlarım" : "Kayıtlı Hayvan")</div>
-            <div class="kpi-value">@(ViewBag.PetCount ?? 0)</div>
+            <div class="kpi-value mono">@(ViewBag.PetCount ?? 0)</div>
           </div>
           <span class="auth-icon m-0"><i class="bi bi-heart-pulse"></i></span>
         </div>
@@ -91,7 +101,7 @@
         <div class="kpi-card card-hover d-flex justify-content-between align-items-center">
           <div>
             <div class="kpi-label">Yaklaşan Randevu</div>
-            <div class="kpi-value">@(ViewBag.UpcomingCount ?? 0)</div>
+            <div class="kpi-value mono">@(ViewBag.UpcomingCount ?? 0)</div>
           </div>
           <span class="auth-icon m-0"><i class="bi bi-calendar-check"></i></span>
         </div>
@@ -102,7 +112,7 @@
         <div class="kpi-card card-hover d-flex justify-content-between align-items-center">
           <div>
             <div class="kpi-label">Onay Bekleyen</div>
-            <div class="kpi-value">@(ViewBag.PendingCount ?? 0)</div>
+            <div class="kpi-value mono">@(ViewBag.PendingCount ?? 0)</div>
           </div>
           <span class="auth-icon m-0"><i class="bi bi-hourglass-split"></i></span>
         </div>
@@ -124,43 +134,34 @@
   <div class="card card-hover mb-4">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-hospital fs-5"></i>
-        <span class="fs-6">@c.Name</span>
+        <span class="bean-mark" style="width:24px;height:15px;" aria-hidden="true"></span>
+        <span class="fs-6 fw-bold">@c.Name</span>
       </div>
       <div class="d-flex flex-wrap gap-3 small fw-normal text-muted">
-        <span><i class="bi bi-geo-alt me-1 text-danger"></i>@c.Address</span>
-        <span><i class="bi bi-clock me-1"></i>@c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</span>
+        <span><i class="bi bi-geo-alt me-1"></i>@c.Address</span>
+        <span class="mono"><i class="bi bi-clock me-1"></i>@c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")</span>
       </div>
     </div>
     <div class="card-body p-4">
       <div class="row g-4">
         <div class="col-lg-6">
-          <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
-            <i class="bi bi-clipboard2-pulse text-danger"></i>
-            <span>Sunulan Hizmetler</span>
-          </h6>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse me-2"></i>Sunulan Hizmetler</h6>
+            <span class="badge-specialty mono">@c.Services.Count kalem</span>
+          </div>
           @if (c.Services.Any())
           {
-            <div class="table-responsive border rounded-3">
-              <table class="table table-sm table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Hizmet</th>
-                    <th>Süre</th>
-                    <th class="text-end">Ücret</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach (var s in c.Services.OrderBy(x => x.Name))
-                  {
-                    <tr>
-                      <td class="fw-medium">@s.Name</td>
-                      <td><span class="badge bg-light text-dark border">@s.DurationMinutes dk</span></td>
-                      <td class="text-end fw-semibold">@s.Price.ToString("N2") ₺</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
+            <div class="d-flex flex-column gap-2">
+              @foreach (var s in c.Services.OrderBy(x => x.Name))
+              {
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 rounded-4 border" style="background: #F8FAFC; border-color: #DFE4EB !important;">
+                  <div>
+                    <div class="fw-semibold">@s.Name</div>
+                    <div class="small text-muted mono">@s.DurationMinutes dk</div>
+                  </div>
+                  <span class="fw-bold mono fs-6">@s.Price.ToString("N2") ₺</span>
+                </div>
+              }
             </div>
           }
           else
@@ -169,10 +170,10 @@
           }
         </div>
         <div class="col-lg-6">
-          <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
-            <i class="bi bi-person-badge text-danger"></i>
-            <span>Veteriner Hekimlerimiz</span>
-          </h6>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0"><i class="bi bi-person-badge me-2"></i>Veteriner Hekimlerimiz</h6>
+            <span class="badge-specialty mono">@c.Veterinarians.Count hekim</span>
+          </div>
           @if (c.Veterinarians.Any())
           {
             <div class="d-flex flex-column gap-2">
@@ -180,7 +181,7 @@
               {
                 var initials = string.Concat(v.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => !w.StartsWith("Dr.", StringComparison.OrdinalIgnoreCase)).Take(2).Select(w => char.ToUpperInvariant(w[0])));
                 if (string.IsNullOrEmpty(initials)) initials = "DR";
-                <div class="d-flex align-items-center gap-3 p-3 rounded-3 border" style="background-color: #FCF9F4;">
+                <div class="d-flex align-items-center gap-3 p-3 rounded-4 border" style="background: #F8FAFC; border-color: #DFE4EB !important;">
                   <div class="vet-avatar">@initials</div>
                   <div class="flex-grow-1">
                     <div class="fw-semibold">@v.FullName</div>

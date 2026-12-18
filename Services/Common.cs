@@ -28,7 +28,13 @@ public static class TokenHelper
 public static class Tr
 {
     public static string Status(string s) => s switch { "Onaylandi" => "Onaylandı", "Tamamlandi" => "Tamamlandı", _ => s };
-    public static string Badge(string s) => s switch { "Bekliyor" => "warning text-dark", "Onaylandi" => "success", "Reddedildi" => "danger", _ => "secondary" };
+    public static string Badge(string s) => s switch
+    {
+        "Bekliyor" => "status-pending",
+        "Onaylandi" => "status-approved",
+        "Reddedildi" => "status-rejected",
+        _ => "status-done"
+    };
     public static readonly string[] Days = { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
 }
 

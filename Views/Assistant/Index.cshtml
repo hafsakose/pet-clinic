@@ -6,8 +6,9 @@
 <div class="page-header">
   <div>
     <h2 class="page-title d-flex align-items-center gap-2">
-      <span>🐾 Pati AI Asistan</span>
-      <span class="badge badge-soft @(st.Connected ? "bg-success-subtle text-success border border-success-subtle" : "bg-warning-subtle text-dark border border-warning-subtle")" id="ollamaBadge">
+      <span class="bean-mark" style="width:32px;height:20px;" aria-hidden="true"></span>
+      <span>Pati AI Asistan</span>
+      <span class="badge badge-soft @(st.Connected ? "bg-status-approved" : "bg-status-pending")" id="ollamaBadge">
         @(st.Connected ? $"Ollama Bağlı ({st.Models.Count} model)" : "Ollama Bağlı Değil")
       </span>
     </h2>
@@ -161,7 +162,7 @@ ollama pull @st.DefaultModel</code></pre>
           var badge = document.getElementById('ollamaBadge');
           var alertEl = document.getElementById('ollamaSetupAlert');
           if (st.connected) {
-            badge.className = 'badge badge-soft bg-success-subtle text-success border border-success-subtle';
+            badge.className = 'badge badge-soft bg-status-approved';
             badge.textContent = 'Ollama Bağlı (' + st.models.length + ' model)';
             if (st.models.length && alertEl) alertEl.classList.add('d-none');
             modelEl.disabled = st.models.length === 0;
@@ -169,7 +170,7 @@ ollama pull @st.DefaultModel</code></pre>
               ? st.models.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('')
               : '<option value="">Model bulunamadı</option>';
           } else {
-            badge.className = 'badge badge-soft bg-warning-subtle text-dark border border-warning-subtle';
+            badge.className = 'badge badge-soft bg-status-pending';
             badge.textContent = 'Ollama Bağlı Değil';
             if (alertEl) alertEl.classList.remove('d-none');
           }
