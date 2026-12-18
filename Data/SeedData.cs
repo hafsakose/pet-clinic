@@ -47,7 +47,7 @@ public static class SeedData
         // Klinikler (en az 3 klinik)
         var clinicDefs = new (string Name, string Address, TimeOnly Open, TimeOnly Close)[]
         {
-            ("Pati Veteriner Kliniği", "Beşiktaş / İstanbul", new(9, 0), new(18, 0)),
+            ("Pat Pat Veteriner Kliniği", "Beşiktaş / İstanbul", new(9, 0), new(18, 0)),
             ("Pixel Pati Hayvan Hastanesi", "Kadıköy / İstanbul", new(8, 30), new(20, 0)),
             ("Mavi Pati Vet Merkezi", "Çankaya / Ankara", new(9, 0), new(19, 0))
         };
