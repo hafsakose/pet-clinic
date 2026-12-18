@@ -131,7 +131,19 @@ Authorization: Bearer <anahtar>
 ```
 **Örnek hata (400)** `POST /api/appointments` çakışma: `{ "error": "Hekimin bu saat aralığında başka bir randevusu var (hizmet süresi dahil çakışma)." }`
 
-## 6. MCP Sunucusu
+## 6. Yapay Zekâ Asistanı (Ollama) ve MCP Sunucusu
+
+Uygulama hem site içi **Pati AI Asistan** (`/Assistant`, yerel **Ollama** üzerinden araç çağırma) hem de dış istemciler için **MCP Sunucusu** (`/mcp`) sunar. İkisi de MVC ve REST API ile aynı servis katmanını kullanır.
+
+### Site İçi Ollama Asistanı (`/Assistant`)
+```bash
+brew install ollama
+ollama serve
+ollama pull llama3.2
+```
+Giriş yaptıktan sonra üst menüden veya sağ alttaki **AI Asistan** butonundan sohbet ekranını açıp *"Pamuk'un bir sonraki aşısı ne zaman?"* gibi sorular sorabilirsiniz (`appsettings.json -> Ollama`).
+
+### MCP Sunucusu (`/mcp`)
 
 Uç: `POST/GET /mcp` (Streamable HTTP), `RequireAuthorization()` ile korunur. Araçlar her zaman **bağlanan kullanıcının** verisiyle çalışır (admin anahtarı bile olsa yalnızca kendi hayvanları/randevuları).
 

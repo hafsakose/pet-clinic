@@ -58,10 +58,12 @@ builder.Services.AddAuthentication(o =>
 .AddScheme<AuthenticationSchemeOptions, ApiTokenHandler>("ApiToken", null);
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient("Ollama", c => c.Timeout = TimeSpan.FromMinutes(2));
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IAssistantService, AssistantService>();
 
 builder.Services.AddControllersWithViews(o =>
 {

@@ -1,0 +1,180 @@
+@{
+  ViewData["Title"] = "AI Asistan (Ollama)";
+  var st = (AssistantStatusDto)ViewBag.Status;
+}
+
+<div class="page-header">
+  <div>
+    <h2 class="page-title d-flex align-items-center gap-2">
+      <span>🐾 Pati AI Asistan</span>
+      <span class="badge badge-soft @(st.Connected ? "bg-success-subtle text-success border border-success-subtle" : "bg-warning-subtle text-dark border border-warning-subtle")" id="ollamaBadge">
+        @(st.Connected ? $"Ollama Bağlı ({st.Models.Count} model)" : "Ollama Bağlı Değil")
+      </span>
+    </h2>
+    <p class="page-subtitle">Yerel Ollama modeli ile aşı takvimi, uygun randevu saatleri ve randevu oluşturma desteği</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <select id="modelSelect" class="form-select form-select-sm text-nowrap" style="min-width: 215px;" @(st.Models.Any() ? "" : "disabled")>
+      @if (st.Models.Any())
+      {
+        foreach (var m in st.Models)
+        {
+          var isDefault = string.Equals(m, st.DefaultModel, StringComparison.OrdinalIgnoreCase) || m.StartsWith(st.DefaultModel + ":", StringComparison.OrdinalIgnoreCase);
+          <option value="@m" selected="@isDefault">@m</option>
+        }
+      }
+      else
+      {
+        <option value="">Model bulunamadı</option>
+      }
+    </select>
+    <button type="button" id="refreshStatusBtn" class="btn btn-sm btn-outline-secondary" title="Ollama durumunu yenile">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+</div>
+
+@if (!st.Connected || !st.Models.Any())
+{
+  <div class="alert alert-warning border-0 shadow-sm rounded-4 mb-4" id="ollamaSetupAlert">
+    <div class="fw-semibold mb-1"><i class="bi bi-cpu me-1"></i>Ollama Başlatma Rehberi</div>
+    <div class="small mb-2">
+      Asistanın yanıt verebilmesi için bilgisayarınızda Ollama'nın çalışıyor ve en az bir modelin indirilmiş olması gerekir (<code>@st.BaseUrl</code>):
+    </div>
+    <pre class="bg-white p-2 rounded-3 border small mb-0"><code>brew install ollama
+ollama serve
+ollama pull @st.DefaultModel</code></pre>
+  </div>
+}
+
+<div class="card chat-shell">
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-bubble chat-assistant">
+      <div class="chat-sender"><i class="bi bi-stars me-1"></i>Pati AI Asistan</div>
+      <div>Merhaba! Evcil dostlarınızın aşı takvimini sorabilir, kliniğimizin hizmet ve ücretlerini öğrenebilir veya uygun saatlere göre randevu oluşturabilirsiniz.</div>
+    </div>
+  </div>
+
+  <div class="chat-suggestions px-3 pt-2 pb-1">
+    <button type="button" class="btn btn-sm btn-soft-bordo suggestion-btn">Pamuk'un bir sonraki aşısı ne zaman?</button>
+    <button type="button" class="btn btn-sm btn-soft-bordo suggestion-btn">Evcil hayvanlarım ve randevularım neler?</button>
+    <button type="button" class="btn btn-sm btn-soft-bordo suggestion-btn">Kliniğin sunduğu hizmetler ve ücretler nedir?</button>
+    <button type="button" class="btn btn-sm btn-soft-bordo suggestion-btn">Pazartesi muayene için uygun saatler hangileri?</button>
+  </div>
+
+  <form id="chatForm" class="chat-input-bar">
+    @Html.AntiForgeryToken()
+    <input type="text" id="chatInput" class="form-control" placeholder="Örn: Pamuk'un bir sonraki aşısı ne zaman?" autocomplete="off" />
+    <button type="submit" id="sendBtn" class="btn btn-primary px-4 text-nowrap flex-shrink-0">
+      <i class="bi bi-send me-1"></i>Gönder
+    </button>
+  </form>
+</div>
+
+@section Scripts {
+<script>
+  (function () {
+    var history = [];
+    var messagesEl = document.getElementById('chatMessages');
+    var inputEl = document.getElementById('chatInput');
+    var sendBtn = document.getElementById('sendBtn');
+    var modelEl = document.getElementById('modelSelect');
+    var tokenEl = document.querySelector('#chatForm input[name="__RequestVerificationToken"]');
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br />');
+    }
+
+    function appendBubble(role, text, tools, modelUsed, isError) {
+      var div = document.createElement('div');
+      div.className = 'chat-bubble ' + (role === 'user' ? 'chat-user' : 'chat-assistant') + (isError ? ' border-danger-subtle bg-danger-subtle text-danger' : '');
+      var header = role === 'user'
+        ? '<div class="chat-sender">Siz</div>'
+        : '<div class="chat-sender"><i class="bi bi-stars me-1"></i>Pati AI Asistan' + (modelUsed ? ' <span class="badge bg-light text-dark border ms-1">' + esc(modelUsed) + '</span>' : '') + '</div>';
+      var toolsHtml = (tools && tools.length)
+        ? '<div class="mt-2 pt-2 border-top small text-muted"><i class="bi bi-wrench-adjustable me-1"></i>Kullanılan araçlar: ' + tools.map(function (t) { return '<span class="badge-specialty me-1">' + esc(t) + '</span>'; }).join('') + '</div>'
+        : '';
+      div.innerHTML = header + '<div>' + esc(text) + '</div>' + toolsHtml;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    function sendMessage(msg) {
+      if (!msg.trim()) return;
+      appendBubble('user', msg);
+      inputEl.value = '';
+      inputEl.disabled = true;
+      sendBtn.disabled = true;
+
+      var loadingBubble = appendBubble('assistant', 'Düşünüyor ve klinik verilerini kontrol ediyor...');
+
+      fetch('/api/assistant/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'RequestVerificationToken': tokenEl ? tokenEl.value : ''
+        },
+        body: JSON.stringify({
+          message: msg,
+          model: modelEl ? modelEl.value : null,
+          history: history
+        })
+      })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        loadingBubble.remove();
+        if (res.ok && res.data.success) {
+          appendBubble('assistant', res.data.reply, res.data.toolsUsed, res.data.modelUsed, false);
+          history.push({ role: 'user', content: msg });
+          history.push({ role: 'assistant', content: res.data.reply });
+        } else {
+          appendBubble('assistant', (res.data && res.data.error) || 'Yanıt alınamadı.', null, null, true);
+        }
+      })
+      .catch(function () {
+        loadingBubble.remove();
+        appendBubble('assistant', 'Sunucu ile iletişim kurulamadı.', null, null, true);
+      })
+      .finally(function () {
+        inputEl.disabled = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      });
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      sendMessage(inputEl.value);
+    });
+
+    document.querySelectorAll('.suggestion-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        sendMessage(btn.textContent);
+      });
+    });
+
+    document.getElementById('refreshStatusBtn').addEventListener('click', function () {
+      fetch('/api/assistant/status')
+        .then(function (r) { return r.json(); })
+        .then(function (st) {
+          var badge = document.getElementById('ollamaBadge');
+          var alertEl = document.getElementById('ollamaSetupAlert');
+          if (st.connected) {
+            badge.className = 'badge badge-soft bg-success-subtle text-success border border-success-subtle';
+            badge.textContent = 'Ollama Bağlı (' + st.models.length + ' model)';
+            if (st.models.length && alertEl) alertEl.classList.add('d-none');
+            modelEl.disabled = st.models.length === 0;
+            modelEl.innerHTML = st.models.length
+              ? st.models.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join('')
+              : '<option value="">Model bulunamadı</option>';
+          } else {
+            badge.className = 'badge badge-soft bg-warning-subtle text-dark border border-warning-subtle';
+            badge.textContent = 'Ollama Bağlı Değil';
+            if (alertEl) alertEl.classList.remove('d-none');
+          }
+        });
+    });
+  })();
+</script>
+}
