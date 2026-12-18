@@ -72,6 +72,12 @@ builder.Services.AddControllersWithViews(o =>
     p.SetMissingBindRequiredValueAccessor(f => $"{f} zorunludur.");
 });
 
+builder.Services.AddCors(o => o.AddPolicy("McpCors", p => p
+    .SetIsOriginAllowed(origin => Uri.TryCreate(origin, UriKind.Absolute, out var u) && u.IsLoopback)
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithExposedHeaders("Mcp-Session-Id")));
+
 builder.Services.AddMcpServer().WithHttpTransport().WithToolsFromAssembly();
 
 var app = builder.Build();
@@ -91,10 +97,11 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseCors("McpCors");
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
-app.MapMcp("/mcp").RequireAuthorization();
+app.MapMcp("/mcp").RequireCors("McpCors").RequireAuthorization();
 
 app.Run();
