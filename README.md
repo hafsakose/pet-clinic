@@ -28,7 +28,7 @@ ASP.NET Core MVC (.NET 10) ile geliştirilmiş; kliniklerin hizmetlerini, veteri
 
 | Rol | E-posta | Şifre |
 |---|---|---|
-| Admin | `ogrencinumarasi@sakarya.edu.tr` (appsettings.json -> `Seed:AdminEmail`) | `SAU` |
+| Admin | `ogrencinumarasi@sakarya.edu.tr` (appsettings.json -> `Seed:AdminEmail`) | `sau` |
 | Veteriner | `vet@vetklinik.com`, `vet2@vetklinik.com` | `vet` |
 | Üye | `uye@vetklinik.com` (kayıt sayfasından yenisi de açılır) | `uye` |
 
