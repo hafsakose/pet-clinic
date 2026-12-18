@@ -9,3 +9,4 @@ appsettings.Development.json
 secrets.json
 wwwroot/uploads/*
 !wwwroot/uploads/.gitkeep
+.DS_Store

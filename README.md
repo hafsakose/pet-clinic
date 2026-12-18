@@ -1,78 +1,75 @@
-# Pati Veteriner - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+# Pat Pat Veteriner - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-| | |
-|---|---|
-| **Öğrenci No** | `B241210004` |
-| **Ad Soyad** | `Hafsa Sümeyye Köseoğlu` |
-| **Ders Grubu** | `1.A Grubu` |
-| **GitHub** | `https://github.com/hafsakose/pet-clinic.git` |
+- **Öğrenci No:** B241210004
+- **Ad Soyad:** Hafsa Sümeyye Köseoğlu
+- **Ders Grubu:** 1.A Grubu
+- **GitHub:** https://github.com/hafsakose/pet-clinic.git
 
-> 2026-2027 Güz - Web Programlama Dersi Proje Ödevi
+Web Programlama dersi proje ödevi kapsamında ASP.NET Core MVC (.NET 10) ile geliştirdiğim veteriner kliniği randevu ve hasta takip uygulaması.
 
-## 1. Projenin Tanıtımı
+## Projenin Tanıtımı
 
-ASP.NET Core MVC (.NET 10) ile geliştirilmiş; kliniklerin hizmetlerini, veteriner hekimleri, evcil hayvanların aşı/muayene geçmişini ve randevuları yöneten bir sistemdir. Aynı iş kuralları **tek servis katmanında** (`Services/`) yazılmış olup MVC sayfaları, REST API ve MCP sunucusu bu servisleri ortak kullanır.
+Uygulama; veteriner kliniklerinin çalışma saatlerini ve sundukları tedavileri (muayene, aşı, kısırlaştırma, diş temizliği, tıraş/bakım, röntgen, MR), veteriner hekimlerin uzmanlık alanları ile müsaitlik saatlerini, evcil hayvanların aşı/muayene geçmişini ve randevu süreçlerini yönetmek için hazırlandı.
 
-| Katman | Konum |
-|---|---|
-| Entity'ler, DbContext, Seed | `Models/`, `Data/` |
-| İş kuralları (çakışma, yetki, aşı takvimi, rapor) | `Services/` |
-| MVC controller + Razor view | `Controllers/`, `Views/` |
-| REST API (DTO + LINQ) | `Api/` |
-| MCP sunucusu | `Mcp/VetTools.cs` |
-| Kimlik doğrulama (çerez + Bearer anahtar) | `Program.cs`, `Auth/` |
+İş kurallarını tekrar yazmamak için çakışma kontrolü, sahiplik filtresi, aşı takvimi ve raporlama mantığını `Services/` altındaki servis katmanında topladım. MVC controller'ları, REST API uçları, MCP sunucusu ve site içi Ollama asistanı aynı servisleri kullanıyor.
 
-**Teknolojiler:** ASP.NET Core MVC, C#, EF Core (Code First) + SQLite, LINQ, ASP.NET Core Identity, ModelContextProtocol.AspNetCore, Bootstrap 5, jQuery + jQuery Validation.
+**Kullanılan teknolojiler:** ASP.NET Core MVC (.NET 10), C#, Entity Framework Core (Code First + Migration), SQLite, LINQ, ASP.NET Core Identity, `ModelContextProtocol.AspNetCore`, Ollama, Bootstrap 5, jQuery & jQuery Validation.
 
-### Roller ve test hesapları (seed ile oluşur)
+### Proje Yapısı
+- `Models/` & `Data/`: Entity sınıfları, ViewModel'ler, `AppDbContext` ve seed verileri
+- `Migrations/`: EF Core Code First migration dosyaları (`InitialCreate`)
+- `Services/`: Randevu çakışma, pet/aşı yönetimi, ciro raporu ve Ollama entegrasyonu
+- `Controllers/` & `Views/`: Rol bazlı MVC ekranları
+- `Api/ApiControllers.cs`: DTO dönen REST API uçları
+- `Mcp/VetTools.cs` & `Auth/ApiTokenHandler.cs`: MCP araçları ve Bearer token doğrulama
 
-| Rol | E-posta | Şifre |
-|---|---|---|
-| Admin | `b241210004@sakarya.edu.tr` (appsettings.json -> `Seed:AdminEmail`) | `sau` |
-| Veteriner | `vet@vetklinik.com`, `vet2@vetklinik.com` | `vet` |
-| Üye | `uye@vetklinik.com` (kayıt sayfasından yenisi de açılır) | `uye` |
+### Roller ve Test Hesapları
+İlk çalıştırmada seed ile örnek 3 klinik, 7 tedavi, 7 doktor, 1 örnek üye ve deneme verileri oluşur:
 
-* **Admin:** klinik, hizmet, veteriner, müsaitlik CRUD; tüm randevu/hayvan; onay/red; rapor.
-* **Veteriner:** yalnızca kendi randevularını onaylar/reddeder, muayene notu girer, randevusu olan hayvanlara aşı kaydı ekler.
-* **Üye:** kendi hayvanlarını (CRUD), aşı kayıtlarını görür, randevu alır/düzenler/siler.
+| Rol | E-posta | Şifre | Yapabildikleri |
+|---|---|---|---|
+| Admin | `b241210004@sakarya.edu.tr` | `sau` | Klinik, hizmet, uzmanlık, doktor ve müsaitlik CRUD; tüm randevuları onay/red; rapor |
+| Veteriner | `vet@vetklinik.com` .. `vet7@vetklinik.com` | `vet` | Kendi randevularını onaylar/reddeder, muayene notu girer, randevulu hayvanlara aşı ekler |
+| Üye | `uye@vetklinik.com` | `uye` | Evcil hayvan ekler/düzenler, aşı geçmişini görür, randevu alır/düzenler/siler |
 
-## 2. Çalıştırma
+## Kurulum ve Çalıştırma
 
 ```bash
+git clone https://github.com/hafsakose/pet-clinic.git
+cd pet-clinic
 dotnet restore
-dotnet run --project VetClinic.csproj
-# http://localhost:5180 (konsolda yazan adres)
-```
-
-Veritabanı ilk çalıştırmada otomatik oluşur. Migration ile kullanmak için:
-
-```bash
-dotnet tool install --global dotnet-ef
-dotnet ef migrations add InitialCreate
 dotnet ef database update
+dotnet run --project VetClinic.csproj
 ```
-(Migration varsa uygulama açılışta `Migrate()`, yoksa `EnsureCreated()` çalıştırır.)
 
-Bağlantı dizesi `appsettings.json` içindedir (SQLite, parola yok). Gizli bilgi gerekirse `dotnet user-secrets` veya `appsettings.Development.json` (`.gitignore`'da) kullanın.
+Uygulama açılışta `http://localhost:5180` adresinden yayın yapar (macOS AirPlay 5000 portunu kullandığı için portu `launchSettings.json` içinde 5180 olarak ayarladım).
 
-## 3. Veritabanı Modeli (ER Diyagramı)
+Site içi asistanı kullanmak için Ollama kurulu olmalıdır:
+```bash
+brew install ollama
+brew services start ollama
+ollama pull llama3.2
+```
+
+## Veritabanı Modeli (ER Diyagramı)
 
 ```mermaid
 erDiagram
     ApplicationUser ||--o{ Pet : "sahip"
     ApplicationUser ||--o| Veterinarian : "hesap"
-    Clinic ||--o{ ClinicService : sunar
-    Clinic ||--o{ Veterinarian : calistirir
-    Veterinarian }o--o{ ClinicService : verebildigi
-    Veterinarian }o--o{ Specialty : uzmanlik
-    Veterinarian ||--o{ VetAvailability : musaitlik
-    Pet ||--o{ Vaccination : asi
-    Pet ||--o{ Appointment : randevu
-    ClinicService ||--o{ Appointment : hizmet
-    Veterinarian ||--o{ Appointment : hekim
+    Clinic ||--o{ ClinicService : "sunar"
+    Clinic ||--o{ Veterinarian : "calistirir"
+    Veterinarian }o--o{ ClinicService : "verebildigi"
+    Veterinarian }o--o{ Specialty : "uzmanlik"
+    Veterinarian ||--o{ VetAvailability : "musaitlik"
+    Pet ||--o{ Vaccination : "asi"
+    Pet ||--o{ Appointment : "randevu"
+    ClinicService ||--o{ Appointment : "hizmet"
+    Veterinarian ||--o{ Appointment : "hekim"
 
     Clinic { int Id string Name string Address time OpenTime time CloseTime }
     ClinicService { int Id int ClinicId string Name int DurationMinutes decimal Price }
+    Specialty { int Id string Name }
     Veterinarian { int Id int ClinicId string UserId string FullName }
     VetAvailability { int Id int VeterinarianId int DayOfWeek time StartTime time EndTime }
     Pet { int Id string OwnerId string Name string Species string Breed date BirthDate decimal Weight string PhotoPath }
@@ -80,98 +77,76 @@ erDiagram
     Appointment { int Id int PetId int ServiceId int VeterinarianId datetime StartTime datetime EndTime int DurationMinutes decimal Price string Status string ExaminationNote }
 ```
 
-Önemli tasarım kararları: randevuya süre ve ücret **kopyalanır** (fiyat değişse de geçmiş bozulmaz); durum `Bekliyor -> Onaylandi/Reddedildi -> Tamamlandi`; reddedilen randevular çakışma hesabına katılmaz.
+Öne çıkan birkaç nokta:
+- Randevu alınırken seçilen hizmetin o anki süresi ve ücreti `Appointment` tablosuna kopyalanır; sonradan fiyat güncellenirse eski randevular etkilenmez.
+- `AppointmentService.ValidateSlotAsync` içinde geçmiş zaman, doktorun hizmeti verip vermediği, klinik çalışma saatleri, doktorun haftalık müsaitliği ve hizmet süresi dahil randevu çakışması kontrol edilir.
+- Üyeler başka kullanıcının hayvan veya randevu ID'sini URL'den denediğinde sorgu servis katmanında filtrelendiği için 404 alır.
 
-### Randevu çakışma kuralları (`AppointmentService.ValidateSlotAsync`)
-Geçmiş zaman, hekimin hizmeti vermesi, kliniğin çalışma saatleri, hekimin müsaitlik aralığı, `[başlangıç, başlangıç+süre)` aralığının hekimin ve hayvanın diğer randevularıyla çakışması. Her ihlal kullanıcıya nedeniyle bildirilir.
+## Ekran Görüntüleri
 
-### Yetkilendirme (IDOR koruması)
-Sahiplik filtresi servis katmanındadır (`PetService.Query`, `AppointmentService.Scope`). Üye, adres çubuğunda başka bir kullanıcının `Pets/Details/5` veya `Appointments/Details/9` id'sini denese bile sorgu boş döner ve **404** alır. Veteriner yalnızca kendi randevularını görür/işler.
+### Ana Sayfa ve Giriş
+![Ana Sayfa](docs/home.png)
+![Giriş Ekranı](docs/login.png)
 
-## 4. Ekran Görüntüleri
+### Yönetim Paneli ve Müsaitlik
+![Admin Paneli](docs/admin.png)
+![Hekim Müsaitlik](docs/availability.png)
 
-> Aşağıdaki dosyaları çalıştırıp `docs/` klasörüne ekleyin.
+### Evcil Hayvan, Aşı Takibi ve Randevu Akışı
+![Evcil Hayvan Detayı](docs/pet.png)
+![Randevu Alma](docs/appointment-create.png)
+![Çakışma Uyarısı](docs/conflict.png)
+![Onay ve Muayene Notu](docs/vet-approve.png)
 
-| Ekran | Görüntü |
-|---|---|
-| Ana sayfa | ![](docs/home.png) |
-| Üye kayıt / giriş | ![](docs/register.png) |
-| Admin: klinik / hizmet / veteriner | ![](docs/admin.png) |
-| Hekim müsaitlik | ![](docs/availability.png) |
-| Evcil hayvan + aşılar | ![](docs/pet.png) |
-| Randevu alma (uygun saatler) | ![](docs/appointment-create.png) |
-| Çakışma uyarısı | ![](docs/conflict.png) |
-| Veteriner onay/red + muayene notu | ![](docs/vet-approve.png) |
-| Rapor | ![](docs/report.png) |
+### Raporlama ve Yapay Zekâ Asistanı (Ollama)
+![Ciro Raporu](docs/report.png)
+![Ollama AI Asistan](docs/ai-assistant.png)
 
-## 5. REST API
+## REST API
 
-DTO döner; durum kodları 200/201/400/401/403/404. Tarayıcıda çerezle, dış istemcilerde `Authorization: Bearer <anahtar>` ile çağrılır (anahtar: **Profil -> Anahtar Oluştur**).
+API uçları entity yerine DTO döner ve `200`, `201`, `400`, `401`, `403`, `404` durum kodlarını kullanır. Tarayıcıda oturum çereziyle, dış istemcilerde `Profil -> Anahtar Oluştur` üzerinden alınan `Authorization: Bearer <anahtar>` başlığıyla çalışır.
 
 | Uç | Yetki | Açıklama |
 |---|---|---|
-| `GET /api/veterinarians?specialty=` | Herkes | Tüm hekimler |
-| `GET /api/veterinarians/{id}` | Herkes | Tek hekim (404) |
-| `GET /api/veterinarians/available?serviceId=&date=` | Giriş | Tarih + hizmete göre uygun hekim ve saatler |
-| `GET /api/pets/{id}/vaccinations` | Sahibi/yetkili | Aşı geçmişi + yaklaşan aşılar |
+| `GET /api/veterinarians?specialty=` | Herkes | Tüm hekimler (isteğe bağlı uzmanlık filtresi) |
+| `GET /api/veterinarians/{id}` | Herkes | Tek hekim detayı |
+| `GET /api/veterinarians/available?serviceId=&date=` | Giriş | Seçilen gün ve hizmet için uygun hekim ve boş saatler |
+| `GET /api/pets/{id}/vaccinations` | Sahibi / Yetkili | Aşı geçmişi ve yaklaşan aşılar |
 | `GET /api/reports/services?from=&to=` | Admin | Hizmete göre randevu sayısı ve ciro (`GroupBy`) |
-| `GET/POST /api/appointments` | Giriş / Üye | Liste / "Bekliyor" randevu oluştur (201) |
+| `GET /api/appointments` / `POST /api/appointments` | Giriş / Üye | Randevu listesi / `"Bekliyor"` randevu oluşturma |
 
-**Örnek istek**
-```
-GET /api/veterinarians/available?serviceId=2&date=2026-12-14
+Örnek istek:
+```http
+GET /api/veterinarians/available?serviceId=1&date=2026-12-21
 Authorization: Bearer <anahtar>
 ```
-**Örnek cevap (200)**
+
+Örnek cevap (`200 OK`):
 ```json
 [
-  { "veterinarianId": 1, "fullName": "Dr. Zeynep Arslan", "slots": ["09:00", "09:15", "09:30", "..."] },
-  { "veterinarianId": 2, "fullName": "Dr. Kerem Yıldız", "slots": ["09:00", "09:15", "..."] }
+  { "veterinarianId": 1, "fullName": "Dr. Zeynep Arslan", "slots": ["09:00", "09:15", "09:30", "10:00"] },
+  { "veterinarianId": 2, "fullName": "Dr. Kerem Yıldız", "slots": ["09:00", "09:15", "09:30"] }
 ]
 ```
-**Örnek hata (400)** `POST /api/appointments` çakışma: `{ "error": "Hekimin bu saat aralığında başka bir randevusu var (hizmet süresi dahil çakışma)." }`
 
-## 6. Yapay Zekâ Asistanı (Ollama) ve MCP Sunucusu
-
-Uygulama hem site içi **Pati AI Asistan** (`/Assistant`, yerel **Ollama** üzerinden araç çağırma) hem de dış istemciler için **MCP Sunucusu** (`/mcp`) sunar. İkisi de MVC ve REST API ile aynı servis katmanını kullanır.
-
-### Site İçi Ollama Asistanı (`/Assistant`)
-```bash
-brew install ollama
-ollama serve
-ollama pull llama3.2
+Çakışma durumunda `POST /api/appointments` cevabı (`400 Bad Request`):
+```json
+{ "error": "Hekimin bu saat aralığında başka bir randevusu var (hizmet süresi dahil çakışma)." }
 ```
-Giriş yaptıktan sonra üst menüden veya sağ alttaki **AI Asistan** butonundan sohbet ekranını açıp *"Pamuk'un bir sonraki aşısı ne zaman?"* gibi sorular sorabilirsiniz (`appsettings.json -> Ollama`).
 
-### MCP Sunucusu (`/mcp`)
+## MCP Sunucusu
 
-Uç: `POST/GET /mcp` (Streamable HTTP), `RequireAuthorization()` ile korunur. Araçlar her zaman **bağlanan kullanıcının** verisiyle çalışır (admin anahtarı bile olsa yalnızca kendi hayvanları/randevuları).
+MCP ucu `http://localhost:5180/mcp` adresinde Streamable HTTP üzerinden çalışır ve `RequireAuthorization()` ile korunur. Bağlanan kullanıcının token'ı kime aitse araçlar yalnızca o kullanıcının hayvanları ve randevuları üzerinde işlem yapar.
 
 | Araç | Tür | Açıklama |
 |---|---|---|
-| `hizmetler` | okuma | Hizmet id/ad/süre/ücret |
-| `hayvanlarim` | okuma | Kullanıcının hayvanları |
-| `uygun_saatler(hizmetId, tarih)` | okuma | O gün boş hekim ve saatler |
-| `asi_takvimi(hayvanAdi)` | okuma | Geçmiş ve yaklaşan aşılar |
-| `randevularim` | okuma | Randevu listesi |
-| `randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic)` | **yazma** | "Bekliyor" randevu; çakışmada nedenini açıklar |
+| `hizmetler` | Okuma | Kliniklerin sunduğu hizmetleri ve ücretleri getirir |
+| `hayvanlarim` | Okuma | Kullanıcının evcil hayvanlarını listeler |
+| `uygun_saatler(hizmetId, tarih)` | Okuma | Verilen tarihte seçilen hizmet için uygun hekim ve saatleri döner |
+| `asi_takvimi(hayvanAdi)` | Okuma | Hayvanın geçmiş ve yaklaşan aşılarını döndürür |
+| `randevularim` | Okuma | Kullanıcının randevularını listeler |
+| `randevu_olustur(hayvanAdi, hizmetId, veterinerId, baslangic)` | Yazma | `"Bekliyor"` durumunda randevu oluşturur, çakışma varsa sebebini yazar |
 
-### MCP Inspector ile test
-1. Uygulamayı çalıştırın, `uye@vetklinik.com` ile girip **Profil -> Anahtar Oluştur** ile anahtarı kopyalayın.
-2. `npx @modelcontextprotocol/inspector`
-3. Transport: **Streamable HTTP**, URL: `http://localhost:5180/mcp`, Authentication/Header: `Authorization: Bearer <anahtar>` -> Connect -> Tools -> List Tools.
-4. `asi_takvimi` -> `hayvanAdi: Pamuk` çağırın.
-
-### Claude Desktop / VS Code
-```json
-{ "mcpServers": { "pati-vet": { "command": "npx",
-  "args": ["mcp-remote", "http://localhost:5180/mcp", "--header", "Authorization: Bearer <anahtar>"] } } }
-```
+Test için `npx @modelcontextprotocol/inspector` üzerinden `Streamable HTTP` ile `http://localhost:5180/mcp` adresine `Authorization: Bearer <anahtar>` header'ı verilip bağlanılabilir. Aşağıda `asi_takvimi` aracının `Pamuk` için çağrılmış çıktısı yer alıyor:
 
 ![MCP Inspector](docs/mcp-inspector.png)
-
-## 7. Güvenlik Notları
-* Şifreler Identity ile hash'lenir; MCP/API anahtarının yalnızca SHA-256 özeti saklanır.
-* Tüm POST formlarında anti-forgery token; DataAnnotations (sunucu) + jQuery Validation (istemci).
-* Fotoğraf yüklemede uzantı ve 2 MB sınırı; dosya adı GUID ile yeniden üretilir.
-* Depoda bağlantı parolası/API anahtarı yoktur.
