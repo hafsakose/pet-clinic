@@ -65,6 +65,12 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-bej">
               <li>
+                <a class="dropdown-item @(currentController == "Appointments" ? "active" : "")" asp-controller="Appointments" asp-action="Index" asp-route-status="Bekliyor">
+                  <i class="bi bi-check2-square me-2"></i>Randevu Onayları
+                </a>
+              </li>
+              <li><hr class="dropdown-divider my-1" /></li>
+              <li>
                 <a class="dropdown-item @(currentController == "Clinics" ? "active" : "")" asp-controller="Clinics" asp-action="Index">
                   <i class="bi bi-hospital me-2"></i>Klinikler
                 </a>

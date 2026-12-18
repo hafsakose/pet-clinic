@@ -118,13 +118,21 @@ else
 
 @section Scripts {
 <script>
-  $('.filter-btn').on('click', function () {
+  function applyFilter(st) {
     $('.filter-btn').removeClass('btn-primary').addClass('btn-outline-secondary');
-    $(this).removeClass('btn-outline-secondary').addClass('btn-primary');
-    var st = $(this).data('status');
+    var targetBtn = $('.filter-btn[data-status="' + st + '"]');
+    if (!targetBtn.length) { st = 'ALL'; targetBtn = $('.filter-btn[data-status="ALL"]'); }
+    targetBtn.removeClass('btn-outline-secondary').addClass('btn-primary');
     $('#apptTable tbody tr').each(function () {
       $(this).toggle(st === 'ALL' || $(this).data('status') === st);
     });
+  }
+
+  $('.filter-btn').on('click', function () {
+    applyFilter($(this).data('status'));
   });
+
+  var initialStatus = new URLSearchParams(window.location.search).get('status');
+  if (initialStatus) applyFilter(initialStatus);
 </script>
 }
