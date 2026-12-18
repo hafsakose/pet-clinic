@@ -21,6 +21,16 @@ public static class SeedData
         var adminEmail = cfg["Seed:AdminEmail"]!;
         var adminPwd = cfg["Seed:AdminPassword"]!;
 
+        var oldAdmin = await users.FindByEmailAsync("admin@vetklinik.com")
+                       ?? await users.FindByEmailAsync("ogrencinumarasi@sakarya.edu.tr");
+        if (oldAdmin != null && !string.Equals(oldAdmin.Email, adminEmail, StringComparison.OrdinalIgnoreCase)
+            && await users.FindByEmailAsync(adminEmail) == null)
+        {
+            oldAdmin.Email = adminEmail;
+            oldAdmin.UserName = adminEmail;
+            await users.UpdateAsync(oldAdmin);
+        }
+
         var adminUser = await EnsureUser(users, adminEmail, "Sistem Yöneticisi", adminPwd, "Admin");
         if (!await users.CheckPasswordAsync(adminUser, adminPwd))
         {

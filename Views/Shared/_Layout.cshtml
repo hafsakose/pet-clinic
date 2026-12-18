@@ -128,13 +128,19 @@
         }
         else
         {
+          var r = Context.Request.Query["role"].ToString();
           <li class="nav-item">
-            <a class="nav-link px-3 text-nowrap @(currentController == "Account" && Context.Request.Query["role"] != "admin" ? "active" : "")" asp-controller="Account" asp-action="Login">
+            <a class="nav-link px-2 px-xl-3 text-nowrap @(currentController == "Account" && string.IsNullOrEmpty(r) ? "active" : "")" asp-controller="Account" asp-action="Login">
               <i class="bi bi-box-arrow-in-right me-1"></i>Giriş
             </a>
           </li>
           <li class="nav-item">
-            <a class="nav-link px-3 text-nowrap @(currentController == "Account" && Context.Request.Query["role"] == "admin" ? "active" : "")" asp-controller="Account" asp-action="Login" asp-route-role="admin">
+            <a class="nav-link px-2 px-xl-3 text-nowrap @(currentController == "Account" && r == "vet" ? "active" : "")" asp-controller="Account" asp-action="Login" asp-route-role="vet">
+              <i class="bi bi-heart-pulse me-1"></i>Doktor Girişi
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link px-2 px-xl-3 text-nowrap @(currentController == "Account" && r == "admin" ? "active" : "")" asp-controller="Account" asp-action="Login" asp-route-role="admin">
               <i class="bi bi-shield-lock me-1"></i>Admin Girişi
             </a>
           </li>

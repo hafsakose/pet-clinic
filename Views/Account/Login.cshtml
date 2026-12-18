@@ -1,17 +1,25 @@
 @model LoginVm
 @{
-  ViewData["Title"] = ViewBag.SelectedRole as string == "admin" ? "Admin Girişi" : "Giriş Yap";
+  var selectedRole = ViewBag.SelectedRole as string ?? "";
+  var isAdminMode = string.Equals(selectedRole, "admin", StringComparison.OrdinalIgnoreCase);
+  var isVetMode = string.Equals(selectedRole, "vet", StringComparison.OrdinalIgnoreCase);
+  ViewData["Title"] = isAdminMode ? "Admin Girişi" : isVetMode ? "Doktor Girişi" : "Giriş Yap";
   var hasErrors = ViewData.ModelState.TryGetValue(string.Empty, out var entry) && entry.Errors.Count > 0;
-  var isAdminMode = string.Equals(ViewBag.SelectedRole as string, "admin", StringComparison.OrdinalIgnoreCase);
   var presetPwd = ViewBag.PresetPassword as string ?? "";
 }
 
 <div class="card auth-card p-4 p-md-5">
   <div class="text-center mb-4">
     <div class="mb-3"><span class="bean-mark" style="width:54px;height:34px;" aria-hidden="true"></span></div>
-    <h2 class="h4 fw-bold mb-1">@(isAdminMode ? "Yönetici (Admin) Girişi" : "Hoş Geldiniz")</h2>
+    <h2 class="h4 fw-bold mb-1">
+      @(isAdminMode ? "Yönetici (Admin) Girişi" : isVetMode ? "Doktor (Veteriner) Girişi" : "Hoş Geldiniz")
+    </h2>
     <p class="text-muted small mb-0">
-      @(isAdminMode ? "Randevu onayları, klinikler, hekimler ve raporlar için yönetici girişi yapın." : "Hesabınıza giriş yaparak randevu ve hayvan kayıtlarınızı yönetin.")
+      @(isAdminMode
+        ? "Randevu onayları, klinikler, hekimler ve raporlar için yönetici girişi yapın."
+        : isVetMode
+          ? "Randevuları onaylamak, muayene notu ve aşı kaydı girmek için giriş yapın."
+          : "Hesabınıza giriş yaparak randevu ve hayvan kayıtlarınızı yönetin.")
     </p>
   </div>
 
@@ -52,7 +60,7 @@
     </div>
 
     <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
-      <i class="bi bi-box-arrow-in-right me-1"></i>@(isAdminMode ? "Admin Olarak Giriş Yap" : "Giriş Yap")
+      <i class="bi bi-box-arrow-in-right me-1"></i>@(isAdminMode ? "Admin Olarak Giriş Yap" : isVetMode ? "Doktor Olarak Giriş Yap" : "Giriş Yap")
     </button>
 
     <div class="text-center small text-muted mb-4">
@@ -60,20 +68,22 @@
     </div>
 
     <div class="pt-3 border-top">
-      <div class="small fw-semibold text-muted mb-2 text-center">Hızlı Test Hesapları</div>
-      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-2">
+      <div class="small fw-semibold text-muted mb-2 text-center">Hızlı Giriş Hesapları (3 Rol)</div>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-3">
         <button type="button" class="btn btn-sm btn-soft-chrome demo-fill" data-email="uye@vetklinik.com" data-pwd="uye">
           <i class="bi bi-person me-1"></i>Üye
         </button>
-        <button type="button" class="btn btn-sm btn-soft-chrome demo-fill" data-email="vet@vetklinik.com" data-pwd="vet">
-          <i class="bi bi-heart-pulse me-1"></i>Veteriner
+        <button type="button" class="btn btn-sm @(isVetMode ? "btn-primary" : "btn-soft-chrome") demo-fill" data-email="vet@vetklinik.com" data-pwd="vet">
+          <i class="bi bi-heart-pulse me-1"></i>Doktor (Vet)
         </button>
-        <button type="button" class="btn btn-sm @(isAdminMode ? "btn-primary" : "btn-soft-chrome") demo-fill" data-email="admin@vetklinik.com" data-pwd="sau">
+        <button type="button" class="btn btn-sm @(isAdminMode ? "btn-primary" : "btn-soft-chrome") demo-fill" data-email="b241210004@sakarya.edu.tr" data-pwd="sau">
           <i class="bi bi-shield-check me-1"></i>Admin
         </button>
       </div>
-      <div class="text-center small text-muted mono" style="font-size:0.74rem;">
-        Admin: admin@vetklinik.com / sau
+      <div class="p-2 rounded-3 border bg-light small mono text-muted" style="font-size:0.73rem;">
+        <div><strong>Admin:</strong> b241210004@sakarya.edu.tr / sau</div>
+        <div><strong>Doktor:</strong> vet@vetklinik.com / vet</div>
+        <div><strong>Üye:</strong> uye@vetklinik.com / uye</div>
       </div>
     </div>
   </form>

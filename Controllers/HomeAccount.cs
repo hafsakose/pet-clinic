@@ -56,8 +56,18 @@ public class AccountController(UserManager<ApplicationUser> um, SignInManager<Ap
         ViewBag.SelectedRole = role;
         if (string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase))
         {
-            vm.Email = cfg["Seed:AdminEmail"] ?? "admin@vetklinik.com";
+            vm.Email = cfg["Seed:AdminEmail"] ?? "b241210004@sakarya.edu.tr";
             ViewBag.PresetPassword = cfg["Seed:AdminPassword"] ?? "sau";
+        }
+        else if (string.Equals(role, "vet", StringComparison.OrdinalIgnoreCase))
+        {
+            vm.Email = "vet@vetklinik.com";
+            ViewBag.PresetPassword = "vet";
+        }
+        else if (string.Equals(role, "uye", StringComparison.OrdinalIgnoreCase))
+        {
+            vm.Email = "uye@vetklinik.com";
+            ViewBag.PresetPassword = "uye";
         }
         return View(vm);
     }
