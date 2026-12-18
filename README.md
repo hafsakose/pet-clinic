@@ -28,7 +28,7 @@ ASP.NET Core MVC (.NET 10) ile geliştirilmiş; kliniklerin hizmetlerini, veteri
 
 | Rol | E-posta | Şifre |
 |---|---|---|
-| Admin | `ogrencinumarasi@sakarya.edu.tr` (appsettings.json -> `Seed:AdminEmail`) | `sau` |
+| Admin | `admin@vetklinik.com` (appsettings.json -> `Seed:AdminEmail`) | `sau` |
 | Veteriner | `vet@vetklinik.com`, `vet2@vetklinik.com` | `vet` |
 | Üye | `uye@vetklinik.com` (kayıt sayfasından yenisi de açılır) | `uye` |
 
@@ -125,8 +125,8 @@ Authorization: Bearer <anahtar>
 **Örnek cevap (200)**
 ```json
 [
-  { "veterinarianId": 1, "fullName": "Dr. Ayşe Kaya", "slots": ["09:00", "09:15", "09:30", "..."] },
-  { "veterinarianId": 2, "fullName": "Dr. Mehmet Demir", "slots": ["09:00", "09:15", "..."] }
+  { "veterinarianId": 1, "fullName": "Dr. Zeynep Arslan", "slots": ["09:00", "09:15", "09:30", "..."] },
+  { "veterinarianId": 2, "fullName": "Dr. Kerem Yıldız", "slots": ["09:00", "09:15", "..."] }
 ]
 ```
 **Örnek hata (400)** `POST /api/appointments` çakışma: `{ "error": "Hekimin bu saat aralığında başka bir randevusu var (hizmet süresi dahil çakışma)." }`

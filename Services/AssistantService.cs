@@ -79,7 +79,7 @@ public class AssistantService(
         var toolsUsed = new List<string>();
 
         var systemPrompt = $"""
-            Sen Sakarya Pati Veteriner Kliniği'nin yardımcı yapay zekâ asistanısın. Her zaman kibar, net ve Türkçe cevap ver.
+            Sen Pati Veteriner Kliniği'nin yardımcı yapay zekâ asistanısın. Her zaman kibar, net ve Türkçe cevap ver.
             Bugünün tarihi: {DateTime.Today:yyyy-MM-dd} ({Tr.Days[(int)DateTime.Today.DayOfWeek]}), saat: {DateTime.Now:HH:mm}.
             Kullanıcının kendi evcil hayvanları, aşı takvimi, hizmetler, uygun saatler ve randevular hakkında sorularını araçları çağırarak yanıtla.
             Asla veri uydurma; bilmediğin veya kayıtta olmayan bilgiyi doğrudan araç sonucuna göre söyle.
@@ -161,7 +161,7 @@ public class AssistantService(
         var messages = new JsonArray
         {
             Msg("system", $"""
-                Sen Sakarya Pati Veteriner Kliniği'nin Türkçe konuşan yardımcı asistanısın.
+                Sen Pati Veteriner Kliniği'nin Türkçe konuşan yardımcı asistanısın.
                 Bugün: {DateTime.Today:yyyy-MM-dd}.
                 Yalnızca aşağıdaki güncel klinik ve kullanıcı verilerine dayanarak kısa ve doğru cevap ver.
                 Veri:

@@ -28,7 +28,7 @@ public class HomeController(AppDbContext db, IPetService pets, IAppointmentServi
     public IActionResult Error() => View();
 }
 
-public class AccountController(UserManager<ApplicationUser> um, SignInManager<ApplicationUser> sm, AppDbContext db) : Controller
+public class AccountController(UserManager<ApplicationUser> um, SignInManager<ApplicationUser> sm, AppDbContext db, IConfiguration cfg) : Controller
 {
     [HttpGet] public IActionResult Register() => View(new RegisterVm());
 
@@ -49,7 +49,18 @@ public class AccountController(UserManager<ApplicationUser> um, SignInManager<Ap
         return RedirectToAction("Index", "Home");
     }
 
-    [HttpGet] public IActionResult Login(string? returnUrl) => View(new LoginVm { ReturnUrl = returnUrl });
+    [HttpGet]
+    public IActionResult Login(string? returnUrl, string? role)
+    {
+        var vm = new LoginVm { ReturnUrl = returnUrl };
+        ViewBag.SelectedRole = role;
+        if (string.Equals(role, "admin", StringComparison.OrdinalIgnoreCase))
+        {
+            vm.Email = cfg["Seed:AdminEmail"] ?? "admin@vetklinik.com";
+            ViewBag.PresetPassword = cfg["Seed:AdminPassword"] ?? "sau";
+        }
+        return View(vm);
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginVm vm)

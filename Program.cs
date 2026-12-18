@@ -22,7 +22,7 @@ builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlite(builder.Configurati
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
 {
-    // Ödev gereği admin şifresi "sau" (3 karakter) olduğundan politika gevşetildi.
+    // Admin şifresi "sau" (3 karakter) olduğundan politika gevşetildi.
     o.Password.RequiredLength = 3;
     o.Password.RequireDigit = false;
     o.Password.RequireLowercase = false;

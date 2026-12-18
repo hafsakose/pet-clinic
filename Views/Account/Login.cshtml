@@ -1,14 +1,18 @@
 @model LoginVm
 @{
-  ViewData["Title"] = "Giriş Yap";
+  ViewData["Title"] = ViewBag.SelectedRole as string == "admin" ? "Admin Girişi" : "Giriş Yap";
   var hasErrors = ViewData.ModelState.TryGetValue(string.Empty, out var entry) && entry.Errors.Count > 0;
+  var isAdminMode = string.Equals(ViewBag.SelectedRole as string, "admin", StringComparison.OrdinalIgnoreCase);
+  var presetPwd = ViewBag.PresetPassword as string ?? "";
 }
 
 <div class="card auth-card p-4 p-md-5">
   <div class="text-center mb-4">
     <div class="mb-3"><span class="bean-mark" style="width:54px;height:34px;" aria-hidden="true"></span></div>
-    <h2 class="h4 fw-bold mb-1">Hoş Geldiniz</h2>
-    <p class="text-muted small mb-0">Hesabınıza giriş yaparak randevu ve hayvan kayıtlarınızı yönetin.</p>
+    <h2 class="h4 fw-bold mb-1">@(isAdminMode ? "Yönetici (Admin) Girişi" : "Hoş Geldiniz")</h2>
+    <p class="text-muted small mb-0">
+      @(isAdminMode ? "Randevu onayları, klinikler, hekimler ve raporlar için yönetici girişi yapın." : "Hesabınıza giriş yaparak randevu ve hayvan kayıtlarınızı yönetin.")
+    </p>
   </div>
 
   <form asp-controller="Account" asp-action="Login" method="post" id="loginForm">
@@ -31,7 +35,7 @@
       <label asp-for="Password" class="form-label"></label>
       <div class="input-group">
         <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-lock"></i></span>
-        <input asp-for="Password" class="form-control border-start-0 border-end-0" placeholder="••••••" autocomplete="current-password" />
+        <input asp-for="Password" class="form-control border-start-0 border-end-0" placeholder="••••••" value="@presetPwd" autocomplete="current-password" />
         <button type="button" class="btn btn-outline-secondary border-start-0" id="togglePwdBtn" aria-label="Şifreyi göster veya gizle">
           <i class="bi bi-eye" id="togglePwdIcon"></i>
         </button>
@@ -48,7 +52,7 @@
     </div>
 
     <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
-      <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+      <i class="bi bi-box-arrow-in-right me-1"></i>@(isAdminMode ? "Admin Olarak Giriş Yap" : "Giriş Yap")
     </button>
 
     <div class="text-center small text-muted mb-4">
@@ -57,16 +61,19 @@
 
     <div class="pt-3 border-top">
       <div class="small fw-semibold text-muted mb-2 text-center">Hızlı Test Hesapları</div>
-      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-        <button type="button" class="btn btn-sm btn-soft-bordo demo-fill" data-email="uye@vetklinik.com" data-pwd="uye">
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-2">
+        <button type="button" class="btn btn-sm btn-soft-chrome demo-fill" data-email="uye@vetklinik.com" data-pwd="uye">
           <i class="bi bi-person me-1"></i>Üye
         </button>
-        <button type="button" class="btn btn-sm btn-soft-bordo demo-fill" data-email="vet@vetklinik.com" data-pwd="vet">
+        <button type="button" class="btn btn-sm btn-soft-chrome demo-fill" data-email="vet@vetklinik.com" data-pwd="vet">
           <i class="bi bi-heart-pulse me-1"></i>Veteriner
         </button>
-        <button type="button" class="btn btn-sm btn-soft-bordo demo-fill" data-email="ogrencinumarasi@sakarya.edu.tr" data-pwd="sau">
+        <button type="button" class="btn btn-sm @(isAdminMode ? "btn-primary" : "btn-soft-chrome") demo-fill" data-email="admin@vetklinik.com" data-pwd="sau">
           <i class="bi bi-shield-check me-1"></i>Admin
         </button>
+      </div>
+      <div class="text-center small text-muted mono" style="font-size:0.74rem;">
+        Admin: admin@vetklinik.com / sau
       </div>
     </div>
   </form>

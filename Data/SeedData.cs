@@ -20,19 +20,21 @@ public static class SeedData
 
         var adminEmail = cfg["Seed:AdminEmail"]!;
         var adminPwd = cfg["Seed:AdminPassword"]!;
+
         var adminUser = await EnsureUser(users, adminEmail, "Sistem Yöneticisi", adminPwd, "Admin");
         if (!await users.CheckPasswordAsync(adminUser, adminPwd))
         {
             var token = await users.GeneratePasswordResetTokenAsync(adminUser);
             await users.ResetPasswordAsync(adminUser, token, adminPwd);
         }
+
         if (await db.Clinics.AnyAsync())
         {
             await SeedSampleAppointmentsAsync(db);
             return;
         }
 
-        var clinic = new Clinic { Name = "Sakarya Pati Veteriner Kliniği", Address = "Serdivan / Sakarya", OpenTime = new(9, 0), CloseTime = new(18, 0) };
+        var clinic = new Clinic { Name = "Pati Veteriner Kliniği", Address = "Beşiktaş / İstanbul", OpenTime = new(9, 0), CloseTime = new(18, 0) };
         db.Clinics.Add(clinic);
         var services = new[]
         {
@@ -47,10 +49,10 @@ public static class SeedData
         db.Specialties.AddRange(specs);
         await db.SaveChangesAsync();
 
-        var vetUser = await EnsureUser(users, "vet@vetklinik.com", "Dr. Ayşe Kaya", "vet", "Veteriner");
-        var vet = new Veterinarian { Clinic = clinic, UserId = vetUser.Id, FullName = "Dr. Ayşe Kaya", Services = services.ToList(), Specialties = specs.Take(3).ToList() };
-        var vet2User = await EnsureUser(users, "vet2@vetklinik.com", "Dr. Mehmet Demir", "vet", "Veteriner");
-        var vet2 = new Veterinarian { Clinic = clinic, UserId = vet2User.Id, FullName = "Dr. Mehmet Demir", Services = services.Take(2).Append(services[4]).ToList(), Specialties = specs.Skip(1).ToList() };
+        var vetUser = await EnsureUser(users, "vet@vetklinik.com", "Dr. Zeynep Arslan", "vet", "Veteriner");
+        var vet = new Veterinarian { Clinic = clinic, UserId = vetUser.Id, FullName = "Dr. Zeynep Arslan", Services = services.ToList(), Specialties = specs.Take(3).ToList() };
+        var vet2User = await EnsureUser(users, "vet2@vetklinik.com", "Dr. Kerem Yıldız", "vet", "Veteriner");
+        var vet2 = new Veterinarian { Clinic = clinic, UserId = vet2User.Id, FullName = "Dr. Kerem Yıldız", Services = services.Take(2).Append(services[4]).ToList(), Specialties = specs.Skip(1).ToList() };
         foreach (var v in new[] { vet, vet2 })
             for (var d = DayOfWeek.Monday; d <= DayOfWeek.Friday; d++)
             {

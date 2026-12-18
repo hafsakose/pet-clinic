@@ -129,8 +129,13 @@
         else
         {
           <li class="nav-item">
-            <a class="nav-link px-3 text-nowrap @(currentController == "Account" ? "active" : "")" asp-controller="Account" asp-action="Login">
+            <a class="nav-link px-3 text-nowrap @(currentController == "Account" && Context.Request.Query["role"] != "admin" ? "active" : "")" asp-controller="Account" asp-action="Login">
               <i class="bi bi-box-arrow-in-right me-1"></i>Giriş
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link px-3 text-nowrap @(currentController == "Account" && Context.Request.Query["role"] == "admin" ? "active" : "")" asp-controller="Account" asp-action="Login" asp-route-role="admin">
+              <i class="bi bi-shield-lock me-1"></i>Admin Girişi
             </a>
           </li>
           <li class="nav-item">
@@ -170,7 +175,7 @@
       <span class="bean-mark" style="width:24px;height:15px;" aria-hidden="true"></span>
       <strong class="text-white">Pati Veteriner</strong> — Klinik Randevu &amp; Hasta Takip Sistemi
     </span>
-    <span class="small mono">Sakarya Üniversitesi &copy; @DateTime.Now.Year</span>
+    <span class="small mono">Pati Veteriner Kliniği &copy; @DateTime.Now.Year</span>
   </div>
 </footer>
 
